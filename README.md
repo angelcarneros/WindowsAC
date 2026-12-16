@@ -47,7 +47,7 @@ dotnet build -c Release
 
 ## More information
 
-Every tweak, how undo works and the caveats are in the **[full guide](GUIA.md)** (in Spanish).
+Every tweak, how undo works and the caveats are in the **[full guide](GUIDE.md)**. Also available [in Spanish](GUIA.md).
 
 ---
 
