@@ -195,6 +195,45 @@ namespace WindowsAC.Interfaz
             set { color = value; Invalidate(); }
         }
 
+        private Timer animacion;
+        private float fase;
+
+        /// <summary>Sin porcentaje conocido: un tramo morado recorre la barra.</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool Indeterminada
+        {
+            get { return animacion != null && animacion.Enabled; }
+            set
+            {
+                if (value)
+                {
+                    if (animacion == null)
+                    {
+                        animacion = new Timer();
+                        animacion.Interval = 30;
+                        animacion.Tick += delegate
+                        {
+                            fase += 0.018f;
+                            if (fase > 1.35f) fase = -0.35f;
+                            Invalidate();
+                        };
+                    }
+                    if (!animacion.Enabled) { fase = 0f; animacion.Start(); }
+                }
+                else if (animacion != null)
+                {
+                    animacion.Stop();
+                }
+                Invalidate();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && animacion != null) animacion.Dispose();
+            base.Dispose(disposing);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -204,6 +243,19 @@ namespace WindowsAC.Interfaz
             int radio = Height / 2;
             using (GraphicsPath p = Tema.Redondeado(r, radio))
             using (SolidBrush b = new SolidBrush(Tema.Borde)) g.FillPath(b, p);
+            if (Indeterminada)
+            {
+                int ancho = Math.Max(Height, (int)(Width * 0.3f));
+                int x = (int)((Width + ancho) * fase) - ancho;
+                Rectangle tramo = Rectangle.Intersect(new Rectangle(x, 0, ancho, Height - 1), r);
+                if (tramo.Width >= Height)
+                {
+                    using (GraphicsPath p = Tema.Redondeado(tramo, radio))
+                    using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(tramo.X - 1, 0, tramo.Width + 2, Height), Tema.AcentoFuerte, color, 0f))
+                        g.FillPath(b, p);
+                }
+                return;
+            }
             int w = (int)((Width - 1) * valor);
             if (w >= Height)
             {
@@ -441,7 +493,7 @@ namespace WindowsAC.Interfaz
                 using (GraphicsPath p = Tema.Redondeado(new Rectangle(r.Left, r.Top + r.Height / 4, LogicalToDeviceUnits(3), r.Height / 2), 2))
                 using (SolidBrush b = new SolidBrush(Tema.Acento)) g.FillPath(b, p);
             }
-            Color c = activo ? Tema.Acento : sobre ? Tema.Texto : Tema.TextoSuave;
+            Color c = activo ? Tema.Acento : !Enabled ? Tema.TextoTenue : sobre ? Tema.Texto : Tema.TextoSuave;
             int xi = r.Left + LogicalToDeviceUnits(14);
             TextRenderer.DrawText(g, icono, Tema.Iconos, new Rectangle(xi, 0, LogicalToDeviceUnits(22), Height), c, TextFormatFlags.VerticalCenter);
             TextRenderer.DrawText(g, Text, Font, new Rectangle(xi + LogicalToDeviceUnits(28), 0, Width - xi, Height),

@@ -62,7 +62,7 @@ necesita reiniciar el Explorador, WindowsAC ofrece hacerlo al terminar.
 
 1. Al **aplicar** un ajuste por primera vez, WindowsAC guarda el valor exacto que tenía cada cosa
    (valor del registro, tipo de inicio de un servicio, estado de una tarea, plan de energía…) en
-   `C:\ProgramData\WindowsAC\copias\<ajuste>.txt`.
+   `Escritorio\Backups WindowsAC\copias\<ajuste>.txt`.
 2. Al **apagar** el interruptor, restaura ese estado exacto y borra la copia. Si el ajuste creó claves
    nuevas, solo borra las que hayan quedado vacías.
 3. Si no hay copia (por ejemplo, porque el ajuste ya estaba hecho a mano o con otra herramienta), vuelve a los
@@ -77,15 +77,19 @@ verás encendido lo que ya tuvieras. Un cambio pendiente se marca en ámbar y no
 - Antes del **primer cambio** de cada sesión se crea un punto de restauración del sistema. Se activa o desactiva con el
   interruptor del pie del menú lateral. Si la Protección del sistema está desactivada en C:, la app avisa y te deja
   elegir si continuar.
-- Todo queda anotado en `C:\ProgramData\WindowsAC\registro.log` (sección **Historial**).
+- Todo queda anotado en `Escritorio\Backups WindowsAC\registro.log` (sección **Historial**).
 
 | Qué | Dónde |
 |---|---|
-| Registro de acciones | `C:\ProgramData\WindowsAC\registro.log` |
-| Copias de los ajustes | `C:\ProgramData\WindowsAC\copias\*.txt` |
-| Copias del registro (.reg) | `C:\ProgramData\WindowsAC\copias\registro\<fecha>\` |
-| Apps quitadas | `C:\ProgramData\WindowsAC\copias\apps-quitadas.txt` |
-| Cuarentena de carpetas | `C:\ProgramData\WindowsAC\cuarentena\` |
+| Registro de acciones | `Escritorio\Backups WindowsAC\registro.log` |
+| Copias de los ajustes | `Escritorio\Backups WindowsAC\copias\*.txt` |
+| Copias del registro (.reg) | `Escritorio\Backups WindowsAC\copias\registro\<fecha>\` |
+| Apps quitadas | `Escritorio\Backups WindowsAC\copias\apps-quitadas.txt` |
+| Cuarentena de carpetas | `Escritorio\Backups WindowsAC\cuarentena\` |
+
+La carpeta **Backups WindowsAC** se crea en tu Escritorio la primera vez que la app guarda algo. No la borres mientras
+quieras poder deshacer cambios. Si venías de la versión 1.0.0, las copias que había en `C:\ProgramData\WindowsAC` se
+trasladan solas a esta carpeta al abrir la 1.0.1.
 
 ---
 

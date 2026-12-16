@@ -361,6 +361,7 @@ namespace WindowsAC.Interfaz
                 Tareas.Listar(true);
                 foreach (Ajuste a in ajustes)
                 {
+                    Progreso(ajustes.IndexOf(a), ajustes.Count);
                     bool aplicado;
                     try { aplicado = GestorAjustes.EstaAplicado(a); }
                     catch { aplicado = false; }
@@ -483,6 +484,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (KeyValuePair<Ajuste, bool> t in trabajo)
                 {
+                    Progreso(trabajo.IndexOf(t), trabajo.Count);
                     Estado((t.Value ? "Aplicando: " : "Deshaciendo: ") + t.Key.Nombre + "…");
                     errores.AddRange(t.Value ? GestorAjustes.Aplicar(t.Key) : GestorAjustes.Deshacer(t.Key));
                     if (!string.IsNullOrEmpty(t.Key.Aviso) && !avisos.Contains(t.Key.Aviso)) avisos.Add(t.Key.Aviso);

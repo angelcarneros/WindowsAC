@@ -27,7 +27,7 @@ namespace WindowsAC.Nucleo
 
     /// <summary>
     /// Busca carpetas que dejaron programas ya desinstalados. Nunca borra directamente: las mueve a
-    /// una cuarentena (%ProgramData%\WindowsAC\cuarentena) desde la que se pueden devolver a su sitio.
+    /// una cuarentena (Escritorio\Backups WindowsAC\cuarentena) desde la que se pueden devolver a su sitio.
     /// </summary>
     public static class Restos
     {

@@ -60,6 +60,7 @@ namespace WindowsAC.Interfaz
         private void Empezar()
         {
             enMarcha = true;
+            VentanaPrincipal.Bloquear();
             acciones.Enabled = false;
             btnCancelar.Enabled = true;
             Reparacion.Reiniciar();
@@ -70,6 +71,7 @@ namespace WindowsAC.Interfaz
         private void Terminar()
         {
             enMarcha = false;
+            VentanaPrincipal.Desbloquear();
             acciones.Enabled = true;
             btnCancelar.Enabled = false;
             refresco.Stop();

@@ -64,6 +64,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (ElementoInicio e in sel)
                 {
+                    Progreso(sel.IndexOf(e), sel.Count);
                     try { Inicio.CambiarEstado(e, activar); }
                     catch (Exception ex)
                     {

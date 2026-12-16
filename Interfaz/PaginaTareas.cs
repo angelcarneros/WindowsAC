@@ -85,6 +85,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (TareaProgramada t in sel)
                 {
+                    Progreso(sel.IndexOf(t), sel.Count);
                     try { Tareas.CambiarEstado(t, activar); }
                     catch (Exception ex) { errores.Add(t.RutaCompleta + ": " + ex.Message); }
                 }

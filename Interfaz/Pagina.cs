@@ -47,6 +47,7 @@ namespace WindowsAC.Interfaz
             ocupada = true;
             Enabled = false;
             UseWaitCursor = true;
+            VentanaPrincipal.Bloquear();
             Estado(mensaje);
             try
             {
@@ -61,6 +62,7 @@ namespace WindowsAC.Interfaz
             }
             finally
             {
+                VentanaPrincipal.Desbloquear();
                 Enabled = true;
                 UseWaitCursor = false;
                 Estado("");
@@ -75,16 +77,24 @@ namespace WindowsAC.Interfaz
             ocupada = true;
             Enabled = false;
             UseWaitCursor = true;
+            VentanaPrincipal.Bloquear();
             try
             {
                 return await PuntoRestauracion.AsegurarAsync(FindForm(), Estado);
             }
             finally
             {
+                VentanaPrincipal.Desbloquear();
                 Enabled = true;
                 UseWaitCursor = false;
                 ocupada = false;
             }
+        }
+
+        /// <summary>Avanza la barra de progreso de la ventana (hechos de total). Se puede llamar desde el trabajo en segundo plano.</summary>
+        protected static void Progreso(int hechos, int total)
+        {
+            VentanaPrincipal.Progreso(hechos, total);
         }
 
         protected bool Confirmar(string mensaje)

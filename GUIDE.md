@@ -67,7 +67,7 @@ Explorer to restart, WindowsAC offers to do it at the end.
 
 1. The first time you **apply** a tweak, WindowsAC saves the exact previous state of everything it touches
    (registry value, service start type, task state, power plan…) in
-   `C:\ProgramData\WindowsAC\copias\<tweak>.txt`.
+   `Desktop\Backups WindowsAC\copias\<tweak>.txt`.
 2. When you **switch it off**, it restores that exact state and deletes the backup. If the tweak created new keys,
    it only removes the ones left empty.
 3. If there is no backup (for example, because the setting was already like that, set by hand or by another tool),
@@ -84,15 +84,19 @@ you click **«Aplicar cambios»**, which shows a summary first.
 
 - Before the **first change** of each session, a system restore point is created. You can turn this on or off with the
   toggle at the bottom of the sidebar. If System Protection is off on C:, the app warns you and lets you choose whether to continue.
-- Everything is logged to `C:\ProgramData\WindowsAC\registro.log` (the **History** section).
+- Everything is logged to `Desktop\Backups WindowsAC\registro.log` (the **History** section).
 
 | What | Where |
 |---|---|
-| Action log | `C:\ProgramData\WindowsAC\registro.log` |
-| Tweak backups | `C:\ProgramData\WindowsAC\copias\*.txt` |
-| Registry backups (.reg) | `C:\ProgramData\WindowsAC\copias\registro\<date>\` |
-| Removed apps | `C:\ProgramData\WindowsAC\copias\apps-quitadas.txt` |
-| Folder quarantine | `C:\ProgramData\WindowsAC\cuarentena\` |
+| Action log | `Desktop\Backups WindowsAC\registro.log` |
+| Tweak backups | `Desktop\Backups WindowsAC\copias\*.txt` |
+| Registry backups (.reg) | `Desktop\Backups WindowsAC\copias\registro\<date>\` |
+| Removed apps | `Desktop\Backups WindowsAC\copias\apps-quitadas.txt` |
+| Folder quarantine | `Desktop\Backups WindowsAC\cuarentena\` |
+
+The **Backups WindowsAC** folder is created on your Desktop the first time the app saves something. Don't delete it while
+you may want to undo changes. If you used version 1.0.0, the backups in `C:\ProgramData\WindowsAC` are moved here
+automatically when you open 1.0.1.
 
 ---
 

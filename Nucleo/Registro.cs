@@ -28,7 +28,7 @@ namespace WindowsAC.Nucleo
             {
                 try
                 {
-                    Directory.CreateDirectory(Sistema.CarpetaDatos);
+                    Sistema.AsegurarCarpetaDatos();
                     File.AppendAllText(Archivo, linea + Environment.NewLine, Encoding.UTF8);
                 }
                 catch

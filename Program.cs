@@ -50,6 +50,8 @@ namespace WindowsAC
 
             Registro.Info("WindowsAC iniciado. Administrador: " + (Sistema.EsAdministrador() ? "sí" : "no") +
                           (Sistema.Simulacion ? " (modo simulación: no se modifica nada)" : ""));
+            if (Sistema.MensajeTraslado != null) Registro.Info(Sistema.MensajeTraslado);
+            Registro.Info("Copias y registro en: " + Sistema.CarpetaDatos);
 
             Application.Run(new VentanaPrincipal(paginaInicial));
         }

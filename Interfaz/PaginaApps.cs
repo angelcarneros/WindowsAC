@@ -113,6 +113,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (AppTienda a in sel)
                 {
+                    Progreso(sel.IndexOf(a), sel.Count);
                     Estado("Quitando " + a.Nombre + "…");
                     try { Aplicaciones.Quitar(a); }
                     catch (Exception ex) { errores.Add(a.Nombre + ": " + ex.Message); }
@@ -153,6 +154,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (AppTienda a in sel)
                 {
+                    Progreso(sel.IndexOf(a), sel.Count);
                     Estado("Reinstalando " + a.Nombre + "…");
                     if (!Aplicaciones.Reinstalar(a)) enTienda.Add(a.Nombre);
                 }

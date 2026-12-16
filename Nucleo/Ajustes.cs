@@ -542,7 +542,7 @@ namespace WindowsAC.Nucleo
 
     /// <summary>
     /// Aplica y deshace ajustes. Antes de aplicar uno, guarda el estado original de cada paso en
-    /// %ProgramData%\WindowsAC\copias\&lt;id&gt;.txt. Deshacer restaura ese estado exacto; si no hay copia,
+    /// Escritorio\Backups WindowsAC\copias\&lt;id&gt;.txt. Deshacer restaura ese estado exacto; si no hay copia,
     /// vuelve a los valores por defecto de Windows.
     /// </summary>
     public static class GestorAjustes

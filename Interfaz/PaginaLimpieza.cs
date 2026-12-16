@@ -46,7 +46,11 @@ namespace WindowsAC.Interfaz
             bool ok = await Trabajar("Analizando cuánto espacio se puede liberar…", delegate
             {
                 nuevas = Limpieza.Catalogo();
-                foreach (CategoriaLimpieza c in nuevas) Limpieza.Medir(c);
+                foreach (CategoriaLimpieza c in nuevas)
+                {
+                    Progreso(nuevas.IndexOf(c), nuevas.Count);
+                    Limpieza.Medir(c);
+                }
             });
             if (!ok) return;
 
@@ -101,6 +105,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (CategoriaLimpieza c in sel)
                 {
+                    Progreso(sel.IndexOf(c), sel.Count);
                     Estado("Limpiando: " + c.Nombre + "…");
                     liberado += Limpieza.Limpiar(c);
                 }

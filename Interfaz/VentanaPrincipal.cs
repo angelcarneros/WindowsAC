@@ -16,6 +16,9 @@ namespace WindowsAC.Interfaz
         private readonly Label titulo = new Label();
         private readonly Label subtitulo = new Label();
         private readonly Label lblEstado = new Label();
+        private readonly Label lblPorcentaje = new Label();
+        private readonly BarraProgreso barraProgreso = new BarraProgreso();
+        private int bloqueos;
         private readonly Pildora pildora = new Pildora();
         private readonly Dictionary<string, KeyValuePair<ElementoMenu, Pagina>> secciones =
             new Dictionary<string, KeyValuePair<ElementoMenu, Pagina>>(StringComparer.OrdinalIgnoreCase);
@@ -75,15 +78,36 @@ namespace WindowsAC.Interfaz
             zonaPaginas.Dock = DockStyle.Fill;
             zonaPaginas.BackColor = Tema.Fondo;
 
-            lblEstado.Dock = DockStyle.Bottom;
-            lblEstado.Height = 26;
+            // Pie: estado a la izquierda y barra de progreso a la derecha mientras se trabaja.
+            Panel pieContenido = new Panel();
+            pieContenido.Dock = DockStyle.Bottom;
+            pieContenido.Height = 30;
+            pieContenido.BackColor = Tema.Fondo;
+            lblEstado.Dock = DockStyle.Fill;
             lblEstado.Font = Tema.Pequena;
             lblEstado.ForeColor = Tema.TextoTenue;
             lblEstado.TextAlign = ContentAlignment.MiddleLeft;
+            lblEstado.AutoEllipsis = true;
             lblEstado.Text = "Listo";
+            Panel huecoBarra = new Panel();
+            huecoBarra.Dock = DockStyle.Right;
+            huecoBarra.Width = 260;
+            huecoBarra.Padding = new Padding(16, 12, 0, 12);
+            huecoBarra.BackColor = Tema.Fondo;
+            barraProgreso.Dock = DockStyle.Fill;
+            barraProgreso.Visible = false;
+            huecoBarra.Controls.Add(barraProgreso);
+            lblPorcentaje.Dock = DockStyle.Right;
+            lblPorcentaje.Width = 48;
+            lblPorcentaje.Font = Tema.Pequena;
+            lblPorcentaje.ForeColor = Tema.TextoSuave;
+            lblPorcentaje.TextAlign = ContentAlignment.MiddleRight;
+            pieContenido.Controls.Add(lblEstado);
+            pieContenido.Controls.Add(huecoBarra);
+            pieContenido.Controls.Add(lblPorcentaje);
 
             contenido.Controls.Add(zonaPaginas);
-            contenido.Controls.Add(lblEstado);
+            contenido.Controls.Add(pieContenido);
             contenido.Controls.Add(cabecera);
 
             // ---------------- barra lateral ----------------
@@ -242,6 +266,60 @@ namespace WindowsAC.Interfaz
             VentanaPrincipal v = instancia;
             KeyValuePair<ElementoMenu, Pagina> s;
             return v != null && v.secciones.TryGetValue(clave, out s) ? s.Value : null;
+        }
+
+        /// <summary>
+        /// Hay un trabajo en marcha: se bloquea el menú lateral (para no lanzar otra acción desde otra sección)
+        /// y se muestra la barra de progreso. Cada Bloquear necesita su Desbloquear.
+        /// </summary>
+        public static void Bloquear()
+        {
+            VentanaPrincipal v = instancia;
+            if (v == null || v.IsDisposed) return;
+            v.bloqueos++;
+            if (v.bloqueos > 1) return;
+            v.menu.Enabled = false;
+            v.UseWaitCursor = true;
+            v.barraProgreso.Valor = 0;
+            v.barraProgreso.Indeterminada = true;
+            v.barraProgreso.Visible = true;
+            v.lblPorcentaje.Text = "";
+        }
+
+        public static void Desbloquear()
+        {
+            VentanaPrincipal v = instancia;
+            if (v == null || v.IsDisposed || v.bloqueos == 0) return;
+            v.bloqueos--;
+            if (v.bloqueos > 0) return;
+            v.menu.Enabled = true;
+            v.UseWaitCursor = false;
+            v.barraProgreso.Indeterminada = false;
+            v.barraProgreso.Visible = false;
+            v.lblPorcentaje.Text = "";
+        }
+
+        /// <summary>True mientras hay algún trabajo en marcha.</summary>
+        public static bool Bloqueada
+        {
+            get { return instancia != null && instancia.bloqueos > 0; }
+        }
+
+        /// <summary>Progreso conocido: hechos de total. Se puede llamar desde cualquier hilo.</summary>
+        public static void Progreso(int hechos, int total)
+        {
+            VentanaPrincipal v = instancia;
+            if (v == null || v.IsDisposed) return;
+            if (v.InvokeRequired)
+            {
+                v.BeginInvoke(new Action<int, int>(Progreso), hechos, total);
+                return;
+            }
+            if (v.bloqueos == 0 || total <= 0) return;
+            float f = Math.Max(0f, Math.Min(1f, (float)hechos / total));
+            v.barraProgreso.Indeterminada = false;
+            v.barraProgreso.Valor = f;
+            v.lblPorcentaje.Text = (int)Math.Round(f * 100) + " %";
         }
 
         public static void Estado(string texto)

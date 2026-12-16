@@ -375,7 +375,8 @@ namespace WindowsAC.Interfaz
             bool ok = await Trabajar("Analizando el sistema…", delegate
             {
                 eq = InfoEquipo.Leer();
-                r = ResultadoAnalisis.Ejecutar(delegate(string s) { Estado(s); });
+                int paso = 0;
+                r = ResultadoAnalisis.Ejecutar(delegate(string s) { Progreso(paso++, 5); Estado(s); });
             });
             btnAnalizar.Text = "Volver a analizar";
             if (!ok) return;

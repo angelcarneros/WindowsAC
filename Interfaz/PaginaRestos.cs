@@ -103,6 +103,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (CarpetaSobrante c in sel)
                 {
+                    Progreso(sel.IndexOf(c), sel.Count);
                     try { Restos.MoverACuarentena(c); }
                     catch (Exception ex)
                     {
@@ -146,6 +147,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (ElementoCuarentena e in sel)
                 {
+                    Progreso(sel.IndexOf(e), sel.Count);
                     try { Restos.Restaurar(e); }
                     catch (Exception ex) { errores.Add(e.RutaOriginal + ": " + ex.Message); }
                 }
@@ -170,6 +172,7 @@ namespace WindowsAC.Interfaz
             {
                 foreach (ElementoCuarentena e in sel)
                 {
+                    Progreso(sel.IndexOf(e), sel.Count);
                     try { Restos.BorrarDefinitivamente(e); }
                     catch (Exception ex) { errores.Add(e.RutaOriginal + ": " + ex.Message); }
                 }

@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
@@ -15,8 +16,114 @@ namespace WindowsAC.Nucleo
         /// <summary>Si es true, ninguna operación modifica el equipo: solo se registra lo que se haría.</summary>
         public static bool Simulacion;
 
-        public static readonly string CarpetaDatos = Path.Combine(
+        /// <summary>Nombre de la carpeta de copias que se crea en el Escritorio.</summary>
+        public const string NombreCarpetaDatos = "Backups WindowsAC";
+
+        // Ubicación de la versión 1.0.0; si existe, se traslada al Escritorio.
+        private static readonly string carpetaAntigua = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "WindowsAC");
+
+        private static string carpetaDatos;
+
+        /// <summary>Mensaje del traslado desde la ubicación antigua, para anotarlo en el registro al arrancar.</summary>
+        public static string MensajeTraslado;
+
+        /// <summary>
+        /// Carpeta con el registro de acciones, las copias de cada ajuste, las copias del registro y la cuarentena:
+        /// «Escritorio\Backups WindowsAC».
+        /// </summary>
+        public static string CarpetaDatos
+        {
+            get
+            {
+                if (carpetaDatos == null) carpetaDatos = ResolverCarpetaDatos();
+                return carpetaDatos;
+            }
+        }
+
+        /// <summary>Solo para pruebas: usa otra carpeta de datos.</summary>
+        internal static void FijarCarpetaDatos(string ruta)
+        {
+            carpetaDatos = ruta;
+        }
+
+        private static string ResolverCarpetaDatos()
+        {
+            return ResolverCarpetaDatos(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), carpetaAntigua);
+        }
+
+        /// <summary>Elige la carpeta de datos y traslada la antigua si hace falta (separado para poder probarlo).</summary>
+        internal static string ResolverCarpetaDatos(string escritorio, string carpetaAntigua)
+        {
+            if (string.IsNullOrEmpty(escritorio)) return carpetaAntigua;
+            string nueva = Path.Combine(escritorio, NombreCarpetaDatos);
+
+            bool hayAntigua;
+            try { hayAntigua = Directory.Exists(carpetaAntigua) && Directory.EnumerateFileSystemEntries(carpetaAntigua).Any(); }
+            catch { hayAntigua = false; }
+            if (!hayAntigua) return nueva;
+
+            // En simulación no se mueve nada: se sigue usando la carpeta antigua.
+            if (Simulacion) return carpetaAntigua;
+
+            try
+            {
+                if (!Directory.Exists(nueva) &&
+                    string.Equals(Path.GetPathRoot(nueva), Path.GetPathRoot(carpetaAntigua), StringComparison.OrdinalIgnoreCase))
+                {
+                    Directory.Move(carpetaAntigua, nueva);
+                }
+                else
+                {
+                    CopiarCarpeta(carpetaAntigua, nueva);
+                    Directory.Delete(carpetaAntigua, true);
+                }
+                MensajeTraslado = "Copias trasladadas de " + carpetaAntigua + " a " + nueva + ".";
+                return nueva;
+            }
+            catch (Exception ex)
+            {
+                // Si no se puede trasladar, se sigue usando la antigua para no repartir las copias en dos sitios.
+                MensajeTraslado = "No se pudieron trasladar las copias al Escritorio (" + ex.Message + "); se siguen usando en " + carpetaAntigua + ".";
+                return carpetaAntigua;
+            }
+        }
+
+        private static void CopiarCarpeta(string origen, string destino)
+        {
+            Directory.CreateDirectory(destino);
+            foreach (string f in Directory.GetFiles(origen))
+            {
+                string d = Path.Combine(destino, Path.GetFileName(f));
+                if (!File.Exists(d)) File.Copy(f, d);
+                else if (Path.GetFileName(f).Equals("registro.log", StringComparison.OrdinalIgnoreCase))
+                    File.WriteAllText(d, File.ReadAllText(f, Encoding.UTF8) + File.ReadAllText(d, Encoding.UTF8), Encoding.UTF8);
+            }
+            foreach (string sub in Directory.GetDirectories(origen))
+                CopiarCarpeta(sub, Path.Combine(destino, Path.GetFileName(sub)));
+        }
+
+        /// <summary>Crea la carpeta de datos con una nota que explica para qué sirve.</summary>
+        public static void AsegurarCarpetaDatos()
+        {
+            Directory.CreateDirectory(CarpetaDatos);
+            string nota = Path.Combine(CarpetaDatos, "LEEME.txt");
+            if (File.Exists(nota)) return;
+            try
+            {
+                File.WriteAllText(nota,
+                    "Esta carpeta la crea WindowsAC.\r\n\r\n" +
+                    "Contiene lo necesario para DESHACER los cambios:\r\n" +
+                    "  copias\\            estado original de cada ajuste (se usa al apagar el interruptor)\r\n" +
+                    "  copias\\registro\\   copias .reg del registro antes de limpiarlo\r\n" +
+                    "  cuarentena\\        carpetas sobrantes movidas (se pueden devolver desde la app)\r\n" +
+                    "  registro.log       todo lo que ha hecho la app\r\n\r\n" +
+                    "No la borres mientras quieras poder deshacer cambios.\r\n" +
+                    "Si la mueves de sitio, WindowsAC creará otra nueva y no encontrará las copias.\r\n",
+                    Encoding.UTF8);
+            }
+            catch { }
+        }
 
         public static string CarpetaCopias
         {
