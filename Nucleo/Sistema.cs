@@ -78,13 +78,13 @@ namespace WindowsAC.Nucleo
                     CopiarCarpeta(carpetaAntigua, nueva);
                     Directory.Delete(carpetaAntigua, true);
                 }
-                MensajeTraslado = "Copias trasladadas de " + carpetaAntigua + " a " + nueva + ".";
+                MensajeTraslado = L.T("Copias trasladadas de ", "Backups moved from ") + carpetaAntigua + L.T(" a ", " to ") + nueva + ".";
                 return nueva;
             }
             catch (Exception ex)
             {
                 // Si no se puede trasladar, se sigue usando la antigua para no repartir las copias en dos sitios.
-                MensajeTraslado = "No se pudieron trasladar las copias al Escritorio (" + ex.Message + "); se siguen usando en " + carpetaAntigua + ".";
+                MensajeTraslado = L.T("No se pudieron trasladar las copias al Escritorio (", "Could not move the backups to the Desktop (") + ex.Message + L.T("); se siguen usando en ", "); still using ") + carpetaAntigua + ".";
                 return carpetaAntigua;
             }
         }
@@ -107,11 +107,20 @@ namespace WindowsAC.Nucleo
         public static void AsegurarCarpetaDatos()
         {
             Directory.CreateDirectory(CarpetaDatos);
-            string nota = Path.Combine(CarpetaDatos, "LEEME.txt");
+            string nota = Path.Combine(CarpetaDatos, "README.txt");
             if (File.Exists(nota)) return;
             try
             {
                 File.WriteAllText(nota,
+                    "This folder is created by WindowsAC.\r\n\r\n" +
+                    "It holds what is needed to UNDO changes:\r\n" +
+                    "  copias\\            original state of each tweak (used when you switch it off)\r\n" +
+                    "  copias\\registro\\   .reg backups of the registry before cleaning it\r\n" +
+                    "  cuarentena\\        leftover folders that were moved (they can be restored from the app)\r\n" +
+                    "  registro.log       everything the app has done\r\n\r\n" +
+                    "Don't delete it while you may want to undo changes.\r\n" +
+                    "If you move it, WindowsAC will create a new one and won't find the backups.\r\n\r\n" +
+                    "------------------------------------------------------------\r\n\r\n" +
                     "Esta carpeta la crea WindowsAC.\r\n\r\n" +
                     "Contiene lo necesario para DESHACER los cambios:\r\n" +
                     "  copias\\            estado original de cada ajuste (se usa al apagar el interruptor)\r\n" +
@@ -201,10 +210,10 @@ namespace WindowsAC.Nucleo
         {
             if (Simulacion)
             {
-                Registro.Info("Se reiniciaría el Explorador de Windows.");
+                Registro.Info(L.T("Se reiniciaría el Explorador de Windows.", "Windows Explorer would be restarted."));
                 return;
             }
-            Registro.Info("Reiniciando el Explorador de Windows…");
+            Registro.Info(L.T("Reiniciando el Explorador de Windows…", "Restarting Windows Explorer…"));
             foreach (Process p in Process.GetProcessesByName("explorer"))
             {
                 try { p.Kill(); p.WaitForExit(5000); }
@@ -229,7 +238,7 @@ namespace WindowsAC.Nucleo
                 v /= 1024;
                 i++;
             }
-            CultureInfo es = new CultureInfo("es-ES");
+            CultureInfo es = L.Cultura;
             return (i == 0 ? v.ToString("0", es) : v.ToString("0.0", es)) + " " + unidades[i];
         }
     }

@@ -15,35 +15,35 @@ namespace WindowsAC.Interfaz
 
         public PaginaRestos()
         {
-            Titulo = "Restos de programas";
-            Subtitulo = "Carpetas vacías o de programas ya desinstalados. No se borran: van a una cuarentena desde la que puedes devolverlas.";
+            Titulo = L.T("Restos de programas", "Leftover folders");
+            Subtitulo = L.T("Carpetas vacías o de programas ya desinstalados. No se borran: van a una cuarentena desde la que puedes devolverlas.", "Empty folders or folders of uninstalled programs. They are not deleted: they go to a quarantine you can restore them from.");
 
             Pestanas tabs = new Pestanas();
             tabs.Dock = DockStyle.Fill;
 
             // --- análisis ---
-            Panel t1 = Tema.Pestana("Carpetas sobrantes");
+            Panel t1 = Tema.Pestana(L.T("Carpetas sobrantes", "Leftover folders"));
             FlowLayoutPanel b1 = Tema.BarraBotones();
-            b1.Controls.Add(Tema.Boton("Analizar", false, delegate { Analizar(); }));
-            b1.Controls.Add(Tema.Boton("Mover lo marcado a la cuarentena", true, delegate { MoverMarcadas(); }));
+            b1.Controls.Add(Tema.Boton(L.T("Analizar", "Scan"), false, delegate { Analizar(); }));
+            b1.Controls.Add(Tema.Boton(L.T("Mover lo marcado a la cuarentena", "Move selected to quarantine"), true, delegate { MoverMarcadas(); }));
             resumen = Tema.EtiquetaEstado();
             b1.Controls.Add(resumen);
-            sobrantes = Tema.Lista(true, "Carpeta", "Tamaño", "Último cambio", "Motivo");
+            sobrantes = Tema.Lista(true, L.T("Carpeta", "Folder"), L.T("Tamaño", "Size"), L.T("Último cambio", "Last modified"), L.T("Motivo", "Reason"));
             sobrantes.DoubleClick += delegate { AbrirEnExplorador(Tema.Seleccionados<CarpetaSobrante>(sobrantes).Select(c => c.Ruta).FirstOrDefault()); };
             t1.Controls.Add(Tema.Envolver(sobrantes));
-            t1.Controls.Add(Tema.Nota("Las carpetas vacías vienen marcadas. Las demás son sospechosas, no seguras: revisa cada una " +
-                                      "(doble clic para abrirla). Pueden ser partidas guardadas o datos de programas portátiles."));
+            t1.Controls.Add(Tema.Nota(L.T("Las carpetas vacías vienen marcadas. Las demás son sospechosas, no seguras: revisa cada una " +
+                                      "(doble clic para abrirla). Pueden ser partidas guardadas o datos de programas portátiles.", "Empty folders come selected. The others are suspicious, not safe: check each one (double-click to open it). They may be saved games or data from portable programs.")));
             t1.Controls.Add(b1);
 
             // --- cuarentena ---
-            Panel t2 = Tema.Pestana("Cuarentena");
+            Panel t2 = Tema.Pestana(L.T("Cuarentena", "Quarantine"));
             FlowLayoutPanel b2 = Tema.BarraBotones();
-            b2.Controls.Add(Tema.Boton("Actualizar", false, delegate { CargarCuarentena(); }));
-            b2.Controls.Add(Tema.Boton("Devolver a su sitio", true, delegate { Devolver(); }));
-            b2.Controls.Add(Tema.Boton("Borrar definitivamente", false, delegate { BorrarDefinitivo(); }));
-            cuarentena = Tema.Lista(true, "Carpeta original", "Tamaño", "Movida el");
+            b2.Controls.Add(Tema.Boton(L.T("Actualizar", "Refresh"), false, delegate { CargarCuarentena(); }));
+            b2.Controls.Add(Tema.Boton(L.T("Devolver a su sitio", "Restore to original place"), true, delegate { Devolver(); }));
+            b2.Controls.Add(Tema.Boton(L.T("Borrar definitivamente", "Delete permanently"), false, delegate { BorrarDefinitivo(); }));
+            cuarentena = Tema.Lista(true, L.T("Carpeta original", "Original folder"), L.T("Tamaño", "Size"), L.T("Movida el", "Moved on"));
             t2.Controls.Add(Tema.Envolver(cuarentena));
-            t2.Controls.Add(Tema.Nota("Cuando lleves unos días sin echar nada en falta, puedes borrarlas definitivamente para recuperar el espacio."));
+            t2.Controls.Add(Tema.Nota(L.T("Cuando lleves unos días sin echar nada en falta, puedes borrarlas definitivamente para recuperar el espacio.", "Once a few days have passed without missing anything, you can delete them permanently to reclaim the space.")));
             t2.Controls.Add(b2);
 
             tabs.Agregar(t1);
@@ -67,14 +67,14 @@ namespace WindowsAC.Interfaz
         private async void Analizar()
         {
             List<CarpetaSobrante> l = null;
-            if (!await Trabajar("Buscando carpetas sobrantes (puede tardar un poco)…", delegate { l = Restos.Analizar(); })) return;
+            if (!await Trabajar(L.T("Buscando carpetas sobrantes (puede tardar un poco)…", "Looking for leftover folders (this may take a while)…"), delegate { l = Restos.Analizar(); })) return;
             sobrantes.BeginUpdate();
             sobrantes.Items.Clear();
             foreach (CarpetaSobrante c in l)
             {
                 ListViewItem it = new ListViewItem(c.Ruta);
                 it.SubItems.Add(c.Vacia ? "—" : Sistema.FormatearTamano(c.Tamano));
-                it.SubItems.Add(c.UltimoCambio.ToString("dd/MM/yyyy"));
+                it.SubItems.Add(L.Fecha(c.UltimoCambio));
                 it.SubItems.Add(c.Motivo);
                 it.Tag = c;
                 it.Checked = c.Vacia;
@@ -82,8 +82,8 @@ namespace WindowsAC.Interfaz
             }
             sobrantes.EndUpdate();
             Tema.AjustarColumnas(sobrantes);
-            resumen.Text = l.Count + " carpetas encontradas (" + l.Count(c => c.Vacia) + " vacías, " +
-                           Sistema.FormatearTamano(l.Sum(c => c.Tamano)) + " en total).";
+            resumen.Text = l.Count + L.T(" carpetas encontradas (", " folders found (") + l.Count(c => c.Vacia) + L.T(" vacías, ", " empty, ") +
+                           Sistema.FormatearTamano(l.Sum(c => c.Tamano)) + L.T(" en total).", " in total).");
         }
 
         private async void MoverMarcadas()
@@ -91,15 +91,15 @@ namespace WindowsAC.Interfaz
             List<CarpetaSobrante> sel = Tema.Marcados<CarpetaSobrante>(sobrantes);
             if (sel.Count == 0)
             {
-                Info("Marca al menos una carpeta.");
+                Info(L.T("Marca al menos una carpeta.", "Select at least one folder."));
                 return;
             }
-            if (!Confirmar("Se moverán " + sel.Count + " carpetas a la cuarentena (" + Sistema.FormatearTamano(sel.Sum(c => c.Tamano)) +
-                           ").\nPodrás devolverlas desde la pestaña «Cuarentena». ¿Continuar?")) return;
+            if (!Confirmar(L.T("Se moverán ", "") + sel.Count + L.T(" carpetas a la cuarentena (", " folders will be moved to quarantine (") + Sistema.FormatearTamano(sel.Sum(c => c.Tamano)) +
+                           L.T(").\nPodrás devolverlas desde la pestaña «Cuarentena». ¿Continuar?", ").\nYou can restore them from the \"Quarantine\" tab. Continue?"))) return;
             if (!await AsegurarPuntoRestauracion()) return;
 
             List<string> errores = new List<string>();
-            await Trabajar("Moviendo a la cuarentena…", delegate
+            await Trabajar(L.T("Moviendo a la cuarentena…", "Moving to quarantine…"), delegate
             {
                 foreach (CarpetaSobrante c in sel)
                 {
@@ -112,21 +112,21 @@ namespace WindowsAC.Interfaz
                     }
                 }
             });
-            if (errores.Count > 0) Error("Algunas carpetas no se pudieron mover (suelen estar en uso):\n\n" + string.Join("\n", errores.Take(15)));
+            if (errores.Count > 0) Error(L.T("Algunas carpetas no se pudieron mover (suelen estar en uso):\n\n", "Some folders could not be moved (they are usually in use):\n\n") + string.Join("\n", errores.Take(15)));
             Analizar();
         }
 
         private async void CargarCuarentena()
         {
             List<ElementoCuarentena> l = null;
-            if (!await Trabajar("Leyendo la cuarentena…", delegate { l = Restos.Cuarentena(); })) return;
+            if (!await Trabajar(L.T("Leyendo la cuarentena…", "Reading quarantine…"), delegate { l = Restos.Cuarentena(); })) return;
             cuarentena.BeginUpdate();
             cuarentena.Items.Clear();
             foreach (ElementoCuarentena e in l)
             {
                 ListViewItem it = new ListViewItem(e.RutaOriginal);
                 it.SubItems.Add(Sistema.FormatearTamano(e.Tamano));
-                it.SubItems.Add(e.Fecha.ToString("dd/MM/yyyy HH:mm"));
+                it.SubItems.Add(L.FechaHora(e.Fecha));
                 it.Tag = e;
                 cuarentena.Items.Add(it);
             }
@@ -139,11 +139,11 @@ namespace WindowsAC.Interfaz
             List<ElementoCuarentena> sel = Tema.Marcados<ElementoCuarentena>(cuarentena);
             if (sel.Count == 0)
             {
-                Info("Marca al menos una carpeta.");
+                Info(L.T("Marca al menos una carpeta.", "Select at least one folder."));
                 return;
             }
             List<string> errores = new List<string>();
-            await Trabajar("Devolviendo carpetas…", delegate
+            await Trabajar(L.T("Devolviendo carpetas…", "Restoring folders…"), delegate
             {
                 foreach (ElementoCuarentena e in sel)
                 {
@@ -153,7 +153,7 @@ namespace WindowsAC.Interfaz
                 }
             });
             if (errores.Count > 0) Error(string.Join("\n", errores));
-            else Info("Carpetas devueltas a su sitio.");
+            else Info(L.T("Carpetas devueltas a su sitio.", "Folders restored to their original place."));
             CargarCuarentena();
         }
 
@@ -162,13 +162,13 @@ namespace WindowsAC.Interfaz
             List<ElementoCuarentena> sel = Tema.Marcados<ElementoCuarentena>(cuarentena);
             if (sel.Count == 0)
             {
-                Info("Marca al menos una carpeta.");
+                Info(L.T("Marca al menos una carpeta.", "Select at least one folder."));
                 return;
             }
-            if (!Confirmar("Se borrarán DEFINITIVAMENTE " + sel.Count + " carpetas (" + Sistema.FormatearTamano(sel.Sum(e => e.Tamano)) +
-                           ").\nEsto no se puede deshacer. ¿Continuar?")) return;
+            if (!Confirmar(L.T("Se borrarán DEFINITIVAMENTE ", "") + sel.Count + L.T(" carpetas (", " folders will be PERMANENTLY deleted (") + Sistema.FormatearTamano(sel.Sum(e => e.Tamano)) +
+                           L.T(").\nEsto no se puede deshacer. ¿Continuar?", ").\nThis can't be undone. Continue?"))) return;
             List<string> errores = new List<string>();
-            await Trabajar("Borrando…", delegate
+            await Trabajar(L.T("Borrando…", "Deleting…"), delegate
             {
                 foreach (ElementoCuarentena e in sel)
                 {

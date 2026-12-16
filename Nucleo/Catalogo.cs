@@ -23,9 +23,9 @@ namespace WindowsAC.Nucleo
         private const string Edge = @"SOFTWARE\Policies\Microsoft\Edge";
         private const string Chrome = @"SOFTWARE\Policies\Google\Chrome";
 
-        public const string AvisoReinicio = "Requiere reiniciar";
-        public const string AvisoSesion = "Requiere cerrar sesión";
-        public const string AvisoExplorador = "Requiere reiniciar el Explorador";
+        public static string AvisoReinicio { get { return L.T("Requiere reiniciar", "Requires restart"); } }
+        public static string AvisoSesion { get { return L.T("Requiere cerrar sesión", "Requires sign-out"); } }
+        public static string AvisoExplorador { get { return L.T("Requiere reiniciar el Explorador", "Requires restarting Explorer"); } }
 
         private static List<Ajuste> todos;
 
@@ -38,14 +38,20 @@ namespace WindowsAC.Nucleo
             }
         }
 
+        /// <summary>Vuelve a crear el catálogo (por ejemplo, tras cambiar de idioma).</summary>
+        public static void Reiniciar()
+        {
+            todos = null;
+        }
+
         public static string NombreCategoria(string cat)
         {
             switch (cat)
             {
-                case Privacidad: return "Privacidad";
-                case Rendimiento: return "Rendimiento";
-                case SistemaCat: return "Sistema";
-                default: return "Personalización";
+                case Privacidad: return L.T("Privacidad", "Privacy");
+                case Rendimiento: return L.T("Rendimiento", "Performance");
+                case SistemaCat: return L.T("Sistema", "System");
+                default: return L.T("Personalización", "Personalization");
             }
         }
 
@@ -66,7 +72,7 @@ namespace WindowsAC.Nucleo
         private static void Grupo(string cat, string grupo)
         {
             catActual = cat;
-            grupoActual = grupo;
+            grupoActual = L.Ingles ? CatalogoIngles.Grupo(grupo) : grupo;
         }
 
         private static void A(List<Ajuste> l, string id, string nombre, string desc, bool recomendado, string aviso, params Paso[] pasos)
@@ -77,6 +83,7 @@ namespace WindowsAC.Nucleo
             a.Id = id;
             a.Nombre = nombre;
             a.Descripcion = desc;
+            if (L.Ingles) CatalogoIngles.Traducir(a);
             a.Recomendado = recomendado;
             a.Aviso = aviso;
             a.Pasos.AddRange(pasos);

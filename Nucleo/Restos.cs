@@ -192,12 +192,12 @@ namespace WindowsAC.Nucleo
 
                     if (archivos == 0)
                     {
-                        l.Add(Nueva(d, "Carpeta vacía", 0, ultimo, true));
+                        l.Add(Nueva(d, L.T("Carpeta vacía", "Empty folder"), 0, ultimo, true));
                     }
                     else if ((DateTime.Now - ultimo).TotalDays > DiasSinUso && !EnUso(h, d))
                     {
-                        l.Add(Nueva(d, "Sin programa instalado asociado y sin cambios desde hace " +
-                                       (int)(DateTime.Now - ultimo).TotalDays + " días", tam, ultimo, false));
+                        l.Add(Nueva(d, L.T("Sin programa instalado asociado y sin cambios desde hace ", "No associated installed program and unchanged for ") +
+                                       (int)(DateTime.Now - ultimo).TotalDays + L.T(" días", " days"), tam, ultimo, false));
                     }
                 }
             }
@@ -243,17 +243,17 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se movería a la cuarentena: " + c.Ruta);
+                Registro.Info(L.T("Se movería a la cuarentena: ", "Would move to quarantine: ") + c.Ruta);
                 return;
             }
             if (!string.Equals(Path.GetPathRoot(c.Ruta), Path.GetPathRoot(CarpetaCuarentena), StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Solo se pueden poner en cuarentena carpetas de la unidad " + Path.GetPathRoot(CarpetaCuarentena));
+                throw new InvalidOperationException(L.T("Solo se pueden poner en cuarentena carpetas de la unidad ", "Only folders on this drive can be quarantined: ") + Path.GetPathRoot(CarpetaCuarentena));
 
             string destino = Path.Combine(CarpetaCuarentena, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(destino);
             Directory.Move(c.Ruta, Path.Combine(destino, "contenido"));
             File.WriteAllText(Path.Combine(destino, "origen.txt"), c.Ruta, Encoding.UTF8);
-            Registro.Info("Movida a la cuarentena: " + c.Ruta + " → " + destino);
+            Registro.Info(L.T("Movida a la cuarentena: ", "Moved to quarantine: ") + c.Ruta + " → " + destino);
         }
 
         public static List<ElementoCuarentena> Cuarentena()
@@ -282,26 +282,26 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se devolvería a su sitio: " + e.RutaOriginal);
+                Registro.Info(L.T("Se devolvería a su sitio: ", "Would restore to original place: ") + e.RutaOriginal);
                 return;
             }
             if (Directory.Exists(e.RutaOriginal))
-                throw new InvalidOperationException("Ya existe una carpeta en " + e.RutaOriginal);
+                throw new InvalidOperationException(L.T("Ya existe una carpeta en ", "A folder already exists at ") + e.RutaOriginal);
             Directory.CreateDirectory(Path.GetDirectoryName(e.RutaOriginal));
             Directory.Move(Path.Combine(e.CarpetaCuarentena, "contenido"), e.RutaOriginal);
             Directory.Delete(e.CarpetaCuarentena, true);
-            Registro.Info("Restaurada desde la cuarentena: " + e.RutaOriginal);
+            Registro.Info(L.T("Restaurada desde la cuarentena: ", "Restored from quarantine: ") + e.RutaOriginal);
         }
 
         public static void BorrarDefinitivamente(ElementoCuarentena e)
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se borraría definitivamente: " + e.RutaOriginal);
+                Registro.Info(L.T("Se borraría definitivamente: ", "Would permanently delete: ") + e.RutaOriginal);
                 return;
             }
             Directory.Delete(e.CarpetaCuarentena, true);
-            Registro.Info("Borrada definitivamente de la cuarentena: " + e.RutaOriginal + " (" + Sistema.FormatearTamano(e.Tamano) + ")");
+            Registro.Info(L.T("Borrada definitivamente de la cuarentena: ", "Permanently deleted from quarantine: ") + e.RutaOriginal + " (" + Sistema.FormatearTamano(e.Tamano) + ")");
         }
     }
 }

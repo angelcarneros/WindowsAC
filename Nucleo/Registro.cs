@@ -23,7 +23,7 @@ namespace WindowsAC.Nucleo
         private static void Escribir(string nivel, string mensaje)
         {
             string linea = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + nivel + "] " +
-                           (Sistema.Simulacion ? "[SIMULACIÓN] " : "") + mensaje;
+                           (Sistema.Simulacion ? L.T("[SIMULACIÓN] ", "[SIMULATION] ") : "") + mensaje;
             lock (cerrojo)
             {
                 try
@@ -45,7 +45,7 @@ namespace WindowsAC.Nucleo
             lock (cerrojo)
             {
                 try { return File.Exists(Archivo) ? File.ReadAllText(Archivo, Encoding.UTF8) : ""; }
-                catch (Exception ex) { return "No se pudo leer el registro: " + ex.Message; }
+                catch (Exception ex) { return L.T("No se pudo leer el registro: ", "Could not read the log: ") + ex.Message; }
             }
         }
     }

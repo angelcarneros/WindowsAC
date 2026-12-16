@@ -26,16 +26,16 @@ namespace WindowsAC.Nucleo
             get { return Carpeta.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase); }
         }
 
-        public string EstadoEnEspanol
+        public string EstadoTexto
         {
             get
             {
                 switch (Estado)
                 {
-                    case "Disabled": return "Desactivada";
-                    case "Ready": return "Activada";
-                    case "Running": return "En ejecución";
-                    case "Queued": return "En cola";
+                    case "Disabled": return L.T("Desactivada", "Disabled");
+                    case "Ready": return L.T("Activada", "Enabled");
+                    case "Running": return L.T("En ejecución", "Running");
+                    case "Queued": return L.T("En cola", "Queued");
                     default: return Estado;
                 }
             }
@@ -90,7 +90,7 @@ namespace WindowsAC.Nucleo
         /// <summary>Activa o desactiva una tarea. Lanza una excepción si Windows lo rechaza.</summary>
         public static void CambiarEstado(TareaProgramada t, bool activar)
         {
-            string accion = (activar ? "Activar" : "Desactivar") + " tarea " + t.RutaCompleta;
+            string accion = (activar ? L.T("Activar tarea ", "Enable task ") : L.T("Desactivar tarea ", "Disable task ")) + t.RutaCompleta;
             if (Sistema.Simulacion)
             {
                 Registro.Info(accion);
@@ -105,7 +105,7 @@ namespace WindowsAC.Nucleo
             if (salida.Contains("RESULTADO:OK"))
             {
                 t.Estado = activar ? "Ready" : "Disabled";
-                Registro.Info(accion + ": hecho.");
+                Registro.Info(accion + L.T(": hecho.", ": done."));
                 return;
             }
             string error = salida.Trim();

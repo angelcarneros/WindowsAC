@@ -22,12 +22,14 @@ namespace WindowsAC
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            L.Cargar();
             string paginaInicial = null;
             foreach (string a in args)
             {
                 string arg = a.TrimStart('-', '/');
                 if (arg.Equals("simulacion", StringComparison.OrdinalIgnoreCase) ||
-                    arg.Equals("simulación", StringComparison.OrdinalIgnoreCase))
+                    arg.Equals("simulación", StringComparison.OrdinalIgnoreCase) ||
+                    arg.Equals("simulation", StringComparison.OrdinalIgnoreCase))
                 {
                     Sistema.Simulacion = true;
                 }
@@ -35,12 +37,21 @@ namespace WindowsAC
                 {
                     paginaInicial = arg.Substring("pagina=".Length);
                 }
+                else if (arg.StartsWith("page=", StringComparison.OrdinalIgnoreCase))
+                {
+                    paginaInicial = arg.Substring("page=".Length);
+                }
+                else if (arg.StartsWith("lang=", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Solo para esta ejecución: no cambia la preferencia guardada.
+                    L.Ingles = !arg.Substring("lang=".Length).Equals("es", StringComparison.OrdinalIgnoreCase);
+                }
             }
 
             Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
             {
                 Registro.Error("Error no controlado: " + e.Exception);
-                MessageBox.Show("Se produjo un error inesperado:\n\n" + e.Exception.Message,
+                MessageBox.Show(L.T("Se produjo un error inesperado:\n\n", "An unexpected error occurred:\n\n") + e.Exception.Message,
                     "WindowsAC", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e)
@@ -48,12 +59,26 @@ namespace WindowsAC
                 Registro.Error("Error fatal: " + e.ExceptionObject);
             };
 
-            Registro.Info("WindowsAC iniciado. Administrador: " + (Sistema.EsAdministrador() ? "sí" : "no") +
-                          (Sistema.Simulacion ? " (modo simulación: no se modifica nada)" : ""));
+            Registro.Info(L.T("WindowsAC iniciado. Administrador: ", "WindowsAC started. Administrator: ") +
+                          (Sistema.EsAdministrador() ? L.T("sí", "yes") : "no") +
+                          (Sistema.Simulacion ? L.T(" (modo simulación: no se modifica nada)", " (simulation mode: nothing is changed)") : ""));
             if (Sistema.MensajeTraslado != null) Registro.Info(Sistema.MensajeTraslado);
-            Registro.Info("Copias y registro en: " + Sistema.CarpetaDatos);
+            Registro.Info(L.T("Copias y registro en: ", "Backups and log in: ") + Sistema.CarpetaDatos);
 
-            Application.Run(new VentanaPrincipal(paginaInicial));
+            // Al cambiar de idioma la ventana se cierra y se vuelve a crear en el mismo sitio,
+            // sin reiniciar el proceso (así se conserva, por ejemplo, el punto de restauración ya creado).
+            VentanaPrincipal v = new VentanaPrincipal(paginaInicial);
+            while (true)
+            {
+                Application.Run(v);
+                if (v.ReabrirEn == null) break;
+                VentanaPrincipal nueva = new VentanaPrincipal(v.ReabrirEn);
+                nueva.StartPosition = FormStartPosition.Manual;
+                nueva.Bounds = v.LimitesAlCerrar;
+                nueva.WindowState = v.EstadoAlCerrar;
+                v.Dispose();
+                v = nueva;
+            }
         }
     }
 }

@@ -3,8 +3,8 @@
 A desktop tool to **clean, optimize and protect your privacy on Windows 11**, built around one rule:
 **every change can be undone**. It is written from scratch in C# (WinForms, .NET) and uses a dark purple theme.
 
-> The app's interface is in Spanish. Section and button names below are given in English, with the Spanish label
-> in brackets where it helps you find them. A Spanish version of this guide is in [GUIA.md](GUIA.md).
+> The interface is in **English**, with **Spanish** available: switch it with the *English | Español* selector in the
+> top-right corner. The choice is remembered. A Spanish version of this guide is in [GUIA.md](GUIA.md).
 
 WindowsAC always asks for administrator rights when it opens. It needs them to change HKLM, services,
 scheduled tasks, DISM and SFC.
@@ -21,34 +21,34 @@ The sidebar has four groups.
 
 | Section | What it shows |
 |---|---|
-| **Dashboard** (*Panel*) | The home page. Four figures: free space on C:, cleanable space, memory and tweaks applied. The big **«Iniciar análisis del sistema»** (*Start system scan*) button measures temp files and checks the registry, leftover program folders, startup programs and tweaks. It then gives a **score from 0 to 100** and a checklist with «Revisar →» (*Review*) links to the right section. It also shows your PC details (Windows, CPU, GPU, memory, uptime), the progress of each tweak category and four **quick actions**: Full privacy, Optimize performance, Free up space and Repair Windows. |
+| **Dashboard** | The home page. Four figures: free space on C:, cleanable space, memory and tweaks applied. The big **Start system scan** button measures temp files and checks the registry, leftover program folders, startup programs and tweaks. It then gives a **score from 0 to 100** and a checklist with **Review →** links to the right section. It also shows your PC details (Windows, CPU, GPU, memory, uptime), the progress of each tweak category and four **quick actions**: Full privacy, Boost performance, Free up space and Repair Windows. |
 
 ### Cleanup
 
 | Section | What it does | Can it be undone? |
 |---|---|---|
-| **Cleanup** (*Limpieza*) | Measures and deletes the following, showing the size before deleting: <ul><li>user and Windows temp files</li><li>Chrome, Edge, Brave, Vivaldi, Opera and Firefox caches</li><li>Windows Update downloads</li><li>shader caches (DirectX, NVIDIA, AMD, Intel)</li><li>error reports</li><li>thumbnails and the Recycle Bin</li></ul> | No, because these are temporary files that get recreated. The Recycle Bin is unticked by default. |
-| **Leftover folders** (*Restos de programas*) | Finds empty folders and folders of uninstalled programs in Program Files, ProgramData and AppData. | Yes. Nothing is deleted: folders go to a **quarantine** and can be restored with one click. |
-| **Windows Registry** (*Registro de Windows*) | Finds orphaned entries: <ul><li>uninstall entries for programs that no longer exist</li><li>app paths and shared DLLs</li><li>installer folders</li><li>Explorer caches</li><li>broken startup entries</li></ul> It never touches anything inside `C:\Windows`. | Yes. Keys are exported to `.reg` before deleting, and can be restored from «Copias de seguridad» (*Backups*). |
-| **Apps** (*Aplicaciones*) | Removes preinstalled apps. It recognizes about 60 Microsoft apps (News, MSN, Solitaire, Clipchamp, Paint 3D, old Mail, Copilot…) and about 40 third-party ones (Candy Crush, TikTok, Netflix, Disney+, Spotify, McAfee…). It also lists desktop programs and opens their uninstaller. | Store apps, yes: they are removed for your user only and can be reinstalled from «Apps quitadas» (*Removed apps*). Desktop programs, no: their own uninstaller is used. |
+| **Cleanup** | Measures and deletes the following, showing the size before deleting: <ul><li>user and Windows temp files</li><li>Chrome, Edge, Brave, Vivaldi, Opera and Firefox caches</li><li>Windows Update downloads</li><li>shader caches (DirectX, NVIDIA, AMD, Intel)</li><li>error reports</li><li>thumbnails and the Recycle Bin</li></ul> | No, because these are temporary files that get recreated. The Recycle Bin is unticked by default. |
+| **Leftover folders** | Finds empty folders and folders of uninstalled programs in Program Files, ProgramData and AppData. | Yes. Nothing is deleted: folders go to a **quarantine** and can be restored with one click. |
+| **Windows Registry** | Finds orphaned entries: <ul><li>uninstall entries for programs that no longer exist</li><li>app paths and shared DLLs</li><li>installer folders</li><li>Explorer caches</li><li>broken startup entries</li></ul> It never touches anything inside `C:\Windows`. | Yes. Keys are exported to `.reg` before deleting, and can be restored from the **Backups** tab. |
+| **Apps** | Removes preinstalled apps. It recognizes about 60 Microsoft apps (News, MSN, Solitaire, Clipchamp, Paint 3D, old Mail, Copilot…) and about 40 third-party ones (Candy Crush, TikTok, Netflix, Disney+, Spotify, McAfee…). It also lists desktop programs and opens their uninstaller. | Store apps, yes: they are removed for your user only and can be reinstalled from the **Removed apps** tab. Desktop programs, no: their own uninstaller is used. |
 
 ### Optimization: 67 reversible toggles
 
 All four pages work the same way:
 
 - **Cards by group**, in two or three columns depending on the window width.
-- **«Selección rápida ▾»** (*Quick select*): recommended, everything, or untick everything.
-- **«Limpiar selección»** (*Clear selection*): back to how it was.
-- **«Volver a detectar»** (*Detect again*): rereads the real state of the PC.
+- **Quick select ▾**: recommended, everything, or untick everything.
+- **Clear selection**: back to how it was.
+- **Detect again**: rereads the real state of the PC.
 - **Search box**: ignores case and accents; with 3 letters or fewer it matches the start of words.
-- **Bottom bar**: shows pending changes and the **«Aplicar cambios»** (*Apply changes*) button.
+- **Bottom bar**: shows pending changes and the **Apply changes** button.
 
 | Section | Groups and tweaks |
 |---|---|
-| **Privacy** (*Privacidad*, 27) | <ul><li>*Telemetry and diagnostics*: DiagTrack, CEIP tasks, feedback prompts, error reporting, .NET/PowerShell and NVIDIA telemetry</li><li>*Ads and suggested content*: advertising ID, tips and suggested apps, lock screen tips, Bing in search, Settings home page, notifications</li><li>*Artificial intelligence*: Copilot, Recall, Click to Do, AI in Edge, Chrome, Paint and Notepad</li><li>*Location, activity and permissions*: activity history, typing and speech data, cloud clipboard, app permissions, location, Find my device</li><li>*Browsers*: Edge data collection, Edge ads and news</li></ul> |
-| **Performance** (*Rendimiento*, 12) | <ul><li>*Visual effects*: animations, transparency, faster menus</li><li>*Startup and background*: startup delay, background apps, faster closing of hung apps</li><li>*Games and multimedia*: Game DVR, Game Mode, hardware-accelerated GPU scheduling, multimedia priority</li><li>*Power and disk*: High performance power plan, NTFS last-access timestamp</li></ul> |
-| **System** (*Sistema*, 13) | <ul><li>*Windows Update*: P2P delivery, no automatic restart, no preview features, no companion apps, no drivers</li><li>*Storage and memory*: Storage Sense, automatic paging file, hibernation</li><li>*Startup, security and drivers*: fast startup, automatic BitLocker encryption, NVIDIA update tasks</li><li>*Keyboard and mouse*: mouse acceleration, Sticky Keys shortcut</li></ul> |
-| **Personalization** (*Personalización*, 15) | <ul><li>*File Explorer*: open in «This PC», file extensions, hidden files, hide «Home» and «Gallery», classic context menu</li><li>*Taskbar*: left alignment, search as icon, hide Task View, Widgets, «End task», last active click, never combine buttons</li><li>*Start menu*: hide «Recommended»</li><li>*Appearance*: dark theme</li></ul> |
+| **Privacy** (27) | <ul><li>*Telemetry and diagnostics*: DiagTrack, CEIP tasks, feedback prompts, error reporting, .NET/PowerShell and NVIDIA telemetry</li><li>*Ads and suggested content*: advertising ID, tips and suggested apps, lock screen tips, Bing in search, Settings home page, notifications</li><li>*Artificial intelligence*: Copilot, Recall, Click to Do, AI in Edge, Chrome, Paint and Notepad</li><li>*Location, activity and permissions*: activity history, typing and speech data, cloud clipboard, app permissions, location, Find my device</li><li>*Browsers*: Edge data collection, Edge ads and news</li></ul> |
+| **Performance** (12) | <ul><li>*Visual effects*: animations, transparency, faster menus</li><li>*Startup and background*: startup delay, background apps, faster closing of hung apps</li><li>*Gaming and multimedia*: Game DVR, Game Mode, hardware-accelerated GPU scheduling, multimedia priority</li><li>*Power and disk*: High performance power plan, NTFS last-access timestamp</li></ul> |
+| **System** (13) | <ul><li>*Windows Update*: P2P delivery, no automatic restart, no preview features, no companion apps, no drivers</li><li>*Storage and memory*: Storage Sense, automatic paging file, hibernation</li><li>*Boot, security and drivers*: fast startup, automatic BitLocker encryption, NVIDIA update tasks</li><li>*Keyboard and mouse*: mouse acceleration, Sticky Keys shortcut</li></ul> |
+| **Personalization** (15) | <ul><li>*File Explorer*: open in «This PC», file extensions, hidden files, hide «Home» and «Gallery», classic context menu</li><li>*Taskbar*: left alignment, search as icon, hide Task View, Widgets, «End task», last active click, never combine buttons</li><li>*Start menu*: hide «Recommended»</li><li>*Appearance*: dark theme</li></ul> |
 
 Several tweaks, especially the AI, taskbar, Explorer and Windows Update ones, are inspired by the feature list of the
 open-source project Win11Debloat. They are rewritten from scratch and all of them can be undone. When a tweak needs
@@ -58,10 +58,10 @@ Explorer to restart, WindowsAC offers to do it at the end.
 
 | Section | What it does | Can it be undone? |
 |---|---|---|
-| **Startup programs** (*Programas de inicio*) | Turns on and off what opens when you sign in, the same way Task Manager does (`StartupApproved` keys). | Yes, with the opposite button. |
-| **Scheduled tasks** (*Tareas programadas*) | Lists, searches, enables and disables tasks. Microsoft tasks are hidden by default. | Yes, with the opposite button. |
-| **Repair Windows** (*Reparar Windows*) | `DISM /RestoreHealth` + `sfc /scannow` with live output and a Cancel button. It can also clean up old components (WinSxS) and flush the DNS cache. | Not applicable: these repair, they don't change settings. |
-| **History** (*Historial*) | Everything done (or simulated), with date and time. | — |
+| **Startup apps** | Turns on and off what opens when you sign in, the same way Task Manager does (`StartupApproved` keys). | Yes, with the opposite button. |
+| **Scheduled tasks** | Lists, searches, enables and disables tasks. Microsoft tasks are hidden by default. | Yes, with the opposite button. |
+| **Repair Windows** | `DISM /RestoreHealth` + `sfc /scannow` with live output and a Cancel button. It can also clean up old components (WinSxS) and flush the DNS cache. | Not applicable: these repair, they don't change settings. |
+| **History** | Everything done (or simulated), with date and time. | — |
 
 ### How undo works for toggles
 
@@ -75,7 +75,7 @@ Explorer to restart, WindowsAC offers to do it at the end.
 
 A toggle that is on means «tweak applied». WindowsAC **detects on startup** what is already configured, so settings you
 already had appear switched on and are left untouched. A pending change is shown in amber, and nothing is changed until
-you click **«Aplicar cambios»**, which shows a summary first.
+you click **Apply changes**, which shows a summary first.
 
 > Note: if you switch off a setting that was already active before you used WindowsAC, there is no earlier backup to
 > return to, so it goes back to the Windows default. The summary lists it before anything is applied.
@@ -104,26 +104,28 @@ automatically when you open 1.0.1.
 
 1. Download `WindowsAC.zip` from [Releases](../../releases/latest) and unzip it.
 2. **Try simulation mode first**. It changes nothing and only records what it would do. Open
-   **«Probar sin cambiar nada (simulacion).cmd»**, or run:
+   **«Try without changing anything (simulation).cmd»**, or run:
 
    ```powershell
-   .\WindowsAC.exe --simulacion
+   .\WindowsAC.exe --simulation
    ```
 
-   The header shows a «Modo simulación» badge and the History says what would have been done.
+   The header shows a **Simulation mode** badge and History says what would have been done.
 3. To use it for real, open `WindowsAC.exe` and accept the administrator prompt.
    If Windows shows "Windows protected your PC", click **More info → Run anyway**: the app is not digitally signed.
 4. Suggested path:
-   - **Dashboard** → *Start system scan* → follow the «Revisar →» links.
-   - **Cleanup** → check the sizes → *Limpiar lo marcado* (*Clean selected*). Close your browsers first.
-   - **Privacy** → *Selección rápida ▾ → Privacidad total* (*Full privacy*) → review → *Aplicar cambios*.
-   - **Performance**, **System** and **Personalization** → *Selección rápida ▾ → Marcar los recomendados* (*Select recommended*) → *Aplicar cambios*.
+   - **Dashboard** → *Start system scan* → follow the *Review →* links.
+   - **Cleanup** → check the sizes → *Clean selected*. Close your browsers first.
+   - **Privacy** → *Quick select ▾ → Full privacy* → review → *Apply changes*.
+   - **Performance**, **System** and **Personalization** → *Quick select ▾ → Select recommended* → *Apply changes*.
    - Some tweaks require **signing out, restarting, or restarting Explorer**. Their label and the final summary say so.
-5. To undo: switch the toggle off and click *Aplicar cambios*. You can also use *Selección rápida ▾ → Desmarcar todo* (*Untick everything*).
+5. To undo: switch the toggle off and click *Apply changes*. You can also use *Quick select ▾ → Unselect all*.
 
 To open a section directly:
 
-`--pagina=panel|limpieza|restos|registro|apps|privacidad|rendimiento|sistema|personalizacion|inicio|tareas|reparar|historial`
+`--page=panel|limpieza|restos|registro|apps|privacidad|rendimiento|sistema|personalizacion|inicio|tareas|reparar|historial`
+
+To open it in one language just this time (without changing the saved choice): `--lang=en` or `--lang=es`.
 
 ### Caveats
 
@@ -131,8 +133,8 @@ To open a section directly:
   (they may be game saves or data from portable programs). That's why they are not ticked and go to quarantine.
 - **Registry cleanup** barely speeds Windows up. It is useful to remove leftovers and broken entries.
 - **High performance plan**, **Disable hibernation** and **Fast startup** use more battery or slow down boot.
-  They are not part of «Recommended».
-- **Hide «Recommended» in Start** may have no effect on some Windows 11 Home editions.
+  They are not part of *Recommended*.
+- **Hide "Recommended" in Start** may have no effect on some Windows 11 Home editions.
 - **Block background apps** may delay notifications from Store apps.
 - On Windows 11 Home some policies (for example `AllowTelemetry=0`) apply as the lowest level the edition allows.
 - The app works on the user it runs as administrator. If you use a standard account plus a separate administrator
@@ -185,13 +187,15 @@ It ends up in `bin\Release\net8.0-windows\win-x64\publish\WindowsAC.exe` and doe
 WindowsAC.csproj       Project (.NET 8, WinForms, x64)
 app.manifest           Requests administrator rights (requireAdministrator)
 app.ico                Icon
-Program.cs             Startup and arguments (--simulacion, --pagina=)
+Program.cs             Startup and arguments (--simulation, --page=, --lang=)
+Idioma.cs              Interface language: L.T("español", "English"), English by default
 Nucleo/                Core logic
   Sistema.cs           Paths, processes, PowerShell, simulation mode, Explorer restart
   Registro.cs          Action log (registro.log)
   PuntoRestauracion.cs Restore point before the first change
   Ajustes.cs           Reversible steps (registry, service, task, power) and backup manager
   Catalogo.cs          The 67 toggles, by category and group
+  CatalogoIngles.cs    English names and descriptions of the toggles
   InfoEquipo.cs        PC details and the dashboard scan
   Limpieza.cs          Measuring and deleting temp files and caches
   Restos.cs            Leftover folders and quarantine
@@ -210,7 +214,7 @@ Interfaz/              User interface
   Pagina*.cs           Other sections
 ```
 
-To add a new toggle, add one entry to `Nucleo/Catalogo.cs` in the right group. If it only uses registry, service
+To add a new toggle, add one entry to `Nucleo/Catalogo.cs` in the right group and its English text to `Nucleo/CatalogoIngles.cs`. If it only uses registry, service
 or task steps, undo works automatically.
 
 ---

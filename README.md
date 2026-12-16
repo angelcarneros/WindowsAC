@@ -3,7 +3,7 @@
 Clean, speed up and protect your privacy on Windows 11.
 **Every change can be undone.**
 
-> The app's interface is in Spanish.
+> The interface is in **English**, with **Spanish** available (switch it in the top-right corner).
 >
 > 🤖 **Made entirely with [Claude](https://claude.ai)** (Anthropic's AI), using Claude Code: the code, the design and the docs.
 
@@ -29,7 +29,7 @@ Clean, speed up and protect your privacy on Windows 11.
 ## Download
 
 1. Download `WindowsAC.zip` from [Releases](../../releases/latest) and unzip it.
-2. To try it safely, open **«Probar sin cambiar nada (simulacion).cmd»** (simulation mode).
+2. To try it safely, open **«Try without changing anything (simulation).cmd»** (simulation mode).
 3. To use it for real, open **`WindowsAC.exe`** and accept the administrator prompt.
 
 > If Windows shows "Windows protected your PC", click **More info → Run anyway**.

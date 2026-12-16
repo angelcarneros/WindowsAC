@@ -11,17 +11,17 @@ namespace WindowsAC.Interfaz
 
         public PaginaInicio()
         {
-            Titulo = "Programas de inicio";
-            Subtitulo = "Elige qué se abre al encender el equipo. Desactivar no borra nada: igual que en el Administrador de tareas.";
+            Titulo = L.T("Programas de inicio", "Startup apps");
+            Subtitulo = L.T("Elige qué se abre al encender el equipo. Desactivar no borra nada: igual que en el Administrador de tareas.", "Choose what opens when your PC starts. Disabling deletes nothing, just like in Task Manager.");
 
             FlowLayoutPanel botones = Tema.BarraBotones();
-            botones.Controls.Add(Tema.Boton("Actualizar", false, delegate { Cargar(); }));
-            botones.Controls.Add(Tema.Boton("Desactivar", true, delegate { Cambiar(false); }));
-            botones.Controls.Add(Tema.Boton("Activar", false, delegate { Cambiar(true); }));
+            botones.Controls.Add(Tema.Boton(L.T("Actualizar", "Refresh"), false, delegate { Cargar(); }));
+            botones.Controls.Add(Tema.Boton(L.T("Desactivar", "Disable"), true, delegate { Cambiar(false); }));
+            botones.Controls.Add(Tema.Boton(L.T("Activar", "Enable"), false, delegate { Cambiar(true); }));
 
-            lista = Tema.Lista(false, "Programa", "Estado", "Origen", "Comando");
+            lista = Tema.Lista(false, L.T("Programa", "Program"), L.T("Estado", "Status"), L.T("Origen", "Source"), L.T("Comando", "Command"));
             Controls.Add(Tema.Envolver(lista));
-            Controls.Add(Tema.Nota("Selecciona uno o varios (Ctrl o Mayús) y pulsa Desactivar o Activar. Los cambios se notan en el próximo inicio de sesión."));
+            Controls.Add(Tema.Nota(L.T("Selecciona uno o varios (Ctrl o Mayús) y pulsa Desactivar o Activar. Los cambios se notan en el próximo inicio de sesión.", "Select one or more (Ctrl or Shift) and click Disable or Enable. Changes take effect at your next sign-in.")));
             Controls.Add(botones);
         }
 
@@ -33,13 +33,13 @@ namespace WindowsAC.Interfaz
         private async void Cargar()
         {
             List<ElementoInicio> l = null;
-            if (!await Trabajar("Leyendo los programas de inicio…", delegate { l = Inicio.Listar(); })) return;
+            if (!await Trabajar(L.T("Leyendo los programas de inicio…", "Reading startup apps…"), delegate { l = Inicio.Listar(); })) return;
             lista.BeginUpdate();
             lista.Items.Clear();
             foreach (ElementoInicio e in l)
             {
                 ListViewItem it = new ListViewItem(e.Nombre);
-                it.SubItems.Add(e.Activado ? "Activado" : "Desactivado");
+                it.SubItems.Add(e.Activado ? L.T("Activado", "Enabled") : L.T("Desactivado", "Disabled"));
                 it.SubItems.Add(e.Origen);
                 it.SubItems.Add(e.Comando);
                 it.Tag = e;
@@ -55,12 +55,12 @@ namespace WindowsAC.Interfaz
             List<ElementoInicio> sel = Tema.Seleccionados<ElementoInicio>(lista).FindAll(e => e.Activado != activar);
             if (sel.Count == 0)
             {
-                Info("Selecciona programas que estén " + (activar ? "desactivados." : "activados."));
+                Info(activar ? L.T("Selecciona programas que estén desactivados.", "Select programs that are disabled.") : L.T("Selecciona programas que estén activados.", "Select programs that are enabled."));
                 return;
             }
             if (!await AsegurarPuntoRestauracion()) return;
             List<string> errores = new List<string>();
-            await Trabajar(activar ? "Activando…" : "Desactivando…", delegate
+            await Trabajar(activar ? L.T("Activando…", "Enabling…") : L.T("Desactivando…", "Disabling…"), delegate
             {
                 foreach (ElementoInicio e in sel)
                 {

@@ -501,6 +501,88 @@ namespace WindowsAC.Interfaz
         }
     }
 
+    /// <summary>Selector de dos opciones (por ejemplo «English | Español»).</summary>
+    public class Segmentado : Control
+    {
+        private readonly string[] opciones;
+        private int seleccion;
+        private int sobre = -1;
+
+        /// <summary>Se dispara cuando el usuario elige otra opción.</summary>
+        public event EventHandler Cambio;
+
+        public Segmentado(params string[] opciones)
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            this.opciones = opciones;
+            Font = Tema.Pequena;
+            Cursor = Cursors.Hand;
+            Height = 28;
+        }
+
+        public int Seleccion
+        {
+            get { return seleccion; }
+            set { seleccion = value; Invalidate(); }
+        }
+
+        private int Indice(int x)
+        {
+            int i = x * opciones.Length / Math.Max(1, Width);
+            return Math.Max(0, Math.Min(opciones.Length - 1, i));
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            int i = Indice(e.X);
+            if (i != sobre) { sobre = i; Invalidate(); }
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); sobre = -1; Invalidate(); }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            int i = Indice(e.X);
+            if (i == seleccion) return;
+            seleccion = i;
+            Invalidate();
+            EventHandler h = Cambio;
+            if (h != null) h(this, EventArgs.Empty);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(BotonAC.FondoPadre(this));
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
+            int radio = LogicalToDeviceUnits(8);
+            using (GraphicsPath p = Tema.Redondeado(r, radio))
+            {
+                using (SolidBrush b = new SolidBrush(Tema.Superficie)) g.FillPath(b, p);
+                using (Pen pen = new Pen(Tema.Borde)) g.DrawPath(pen, p);
+            }
+            int n = opciones.Length;
+            int m = LogicalToDeviceUnits(3);
+            for (int i = 0; i < n; i++)
+            {
+                int x0 = r.Width * i / n, x1 = r.Width * (i + 1) / n;
+                Rectangle s = new Rectangle(x0 + m, m, x1 - x0 - m * 2 + 1, Height - m * 2 - 1);
+                bool activa = i == seleccion;
+                if (activa || i == sobre)
+                {
+                    using (GraphicsPath p = Tema.Redondeado(s, Math.Max(2, radio - m)))
+                    using (SolidBrush b = new SolidBrush(activa ? Tema.AcentoSuave : Tema.SuperficieAlta)) g.FillPath(b, p);
+                }
+                TextRenderer.DrawText(g, opciones[i], Font, s,
+                    activa ? Tema.Acento : !Enabled ? Tema.TextoTenue : i == sobre ? Tema.Texto : Tema.TextoSuave,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        }
+    }
+
     /// <summary>Logotipo de WindowsAC (cuadrado con degradado morado).</summary>
     public class Logo : Control
     {

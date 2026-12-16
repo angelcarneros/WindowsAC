@@ -70,7 +70,7 @@ namespace WindowsAC.Nucleo
             get
             {
                 string h = hive == RegistryHive.LocalMachine ? "HKLM" : hive == RegistryHive.CurrentUser ? "HKCU" : hive.ToString();
-                return "reg:" + h + "\\" + ruta + "\\" + (nombre.Length == 0 ? "(predeterminado)" : nombre);
+                return "reg:" + h + "\\" + ruta + "\\" + (nombre.Length == 0 ? L.T("(predeterminado)", "(default)") : nombre);
             }
         }
 
@@ -121,7 +121,7 @@ namespace WindowsAC.Nucleo
         {
             if (soloSiExiste && !ClaveExiste())
             {
-                Registro.Info("  (se omite " + Clave + ": no existe en este equipo)");
+                Registro.Info(L.T("  (se omite ", "  (skipping ") + Clave + L.T(": no existe en este equipo)", ": not present on this PC)"));
                 return;
             }
             Escribir(valor, tipo);
@@ -174,7 +174,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Escribiría " + Clave + " = " + Mostrar(v));
+                Registro.Info(L.T("  Escribiría ", "  Would write ") + Clave + " = " + Mostrar(v));
                 return;
             }
             using (RegistryKey b = Base())
@@ -188,7 +188,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Borraría el valor " + Clave);
+                Registro.Info(L.T("  Borraría el valor ", "  Would delete value ") + Clave);
                 return;
             }
             using (RegistryKey b = Base())
@@ -202,7 +202,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Borraría la clave " + subclave);
+                Registro.Info(L.T("  Borraría la clave ", "  Would delete key ") + subclave);
                 return;
             }
             using (RegistryKey b = Base())
@@ -215,7 +215,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Borraría las claves vacías hasta " + tope);
+                Registro.Info(L.T("  Borraría las claves vacías hasta ", "  Would delete empty keys up to ") + tope);
                 return;
             }
             using (RegistryKey b = Base())
@@ -355,7 +355,7 @@ namespace WindowsAC.Nucleo
             TareaProgramada t = Tareas.Buscar(ruta);
             if (t == null)
             {
-                Registro.Info("  (se omite la tarea " + ruta + ": no existe en este equipo)");
+                Registro.Info(L.T("  (se omite la tarea ", "  (skipping task ") + ruta + L.T(": no existe en este equipo)", ": not present on this PC)"));
                 return;
             }
             if (!t.Deshabilitada) Tareas.CambiarEstado(t, false);
@@ -403,7 +403,7 @@ namespace WindowsAC.Nucleo
         public override void Aplicar()
         {
             List<TareaProgramada> lista = Coincidentes();
-            if (lista.Count == 0) Registro.Info("  (no hay tareas que coincidan con " + id + ")");
+            if (lista.Count == 0) Registro.Info(L.T("  (no hay tareas que coincidan con ", "  (no tasks match ") + id + ")");
             foreach (TareaProgramada t in lista)
             {
                 if (!t.Deshabilitada) Tareas.CambiarEstado(t, false);
@@ -464,7 +464,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Activaría el plan de energía Alto rendimiento");
+                Registro.Info(L.T("  Activaría el plan de energía Alto rendimiento", "  Would activate the High performance power plan"));
                 return;
             }
             string plan = AltoRendimiento;
@@ -472,7 +472,7 @@ namespace WindowsAC.Nucleo
             {
                 // En muchos portátiles el plan está oculto: se crea una copia.
                 Match m = Guid.Match(Powercfg("-duplicatescheme " + AltoRendimiento));
-                if (!m.Success) throw new InvalidOperationException("Este equipo no ofrece el plan Alto rendimiento.");
+                if (!m.Success) throw new InvalidOperationException(L.T("Este equipo no ofrece el plan Alto rendimiento.", "This PC doesn't offer the High performance plan."));
                 plan = m.Value;
             }
             Powercfg("/setactive " + plan);
@@ -483,7 +483,7 @@ namespace WindowsAC.Nucleo
             string plan = copia ?? Equilibrado;
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Activaría el plan de energía " + plan);
+                Registro.Info(L.T("  Activaría el plan de energía ", "  Would activate power plan ") + plan);
                 return;
             }
             Powercfg("/setactive " + plan);
@@ -517,7 +517,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("  Ejecutaría powercfg " + args);
+                Registro.Info(L.T("  Ejecutaría powercfg ", "  Would run powercfg ") + args);
                 return;
             }
             string s;
@@ -577,7 +577,7 @@ namespace WindowsAC.Nucleo
         public static List<string> Aplicar(Ajuste a)
         {
             List<string> errores = new List<string>();
-            Registro.Info("Aplicando ajuste: " + a.Nombre);
+            Registro.Info(L.T("Aplicando ajuste: ", "Applying tweak: ") + a.Nombre);
             string ruta = RutaCopia(a);
             if (!File.Exists(ruta))
             {
@@ -586,13 +586,13 @@ namespace WindowsAC.Nucleo
                 foreach (Paso p in a.Pasos)
                 {
                     try { lineas.Add(p.Clave + "\t" + p.Capturar()); }
-                    catch (Exception ex) { Registro.Aviso("  No se pudo guardar el estado de " + p.Clave + ": " + ex.Message); }
+                    catch (Exception ex) { Registro.Aviso(L.T("  No se pudo guardar el estado de ", "  Could not save the state of ") + p.Clave + ": " + ex.Message); }
                 }
                 if (!Sistema.Simulacion)
                 {
                     Directory.CreateDirectory(Sistema.CarpetaCopias);
                     File.WriteAllLines(ruta, lineas.ToArray(), Encoding.UTF8);
-                    Registro.Info("  Estado original guardado en " + ruta);
+                    Registro.Info(L.T("  Estado original guardado en ", "  Original state saved in ") + ruta);
                 }
             }
             foreach (Paso p in a.Pasos)
@@ -626,7 +626,7 @@ namespace WindowsAC.Nucleo
                     if (i > 0) copia[linea.Substring(0, i)] = linea.Substring(i + 1);
                 }
             }
-            Registro.Info("Deshaciendo ajuste: " + a.Nombre + (hayCopia ? " (con la copia guardada)" : " (sin copia: valores por defecto de Windows)"));
+            Registro.Info(L.T("Deshaciendo ajuste: ", "Undoing tweak: ") + a.Nombre + (hayCopia ? L.T(" (con la copia guardada)", " (using the saved backup)") : L.T(" (sin copia: valores por defecto de Windows)", " (no backup: Windows defaults)")));
 
             // Se deshace en orden inverso al aplicado.
             for (int i = a.Pasos.Count - 1; i >= 0; i--)
@@ -637,7 +637,7 @@ namespace WindowsAC.Nucleo
                 try
                 {
                     p.Restaurar(c);
-                    Registro.Info("  Restaurado " + p.Clave);
+                    Registro.Info(L.T("  Restaurado ", "  Restored ") + p.Clave);
                 }
                 catch (Exception ex)
                 {

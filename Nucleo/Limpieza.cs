@@ -26,6 +26,7 @@ namespace WindowsAC.Nucleo
         public string Descripcion;
         public bool PorDefecto;
         public bool EsPapelera;
+        public bool Navegador; // caché de un navegador: hay que cerrarlo antes
         public bool DetenerWindowsUpdate;
         public List<Objetivo> Objetivos = new List<Objetivo>();
         public long Tamano;
@@ -68,11 +69,11 @@ namespace WindowsAC.Nucleo
 
             List<CategoriaLimpieza> lista = new List<CategoriaLimpieza>();
 
-            lista.Add(new CategoriaLimpieza("Temporales del usuario",
-                "Carpeta %TEMP%: restos de instaladores y programas.", true)
+            lista.Add(new CategoriaLimpieza(L.T("Temporales del usuario", "User temporary files"),
+                L.T("Carpeta %TEMP%: restos de instaladores y programas.", "%TEMP% folder: leftovers from installers and programs."), true)
                 .Carpeta(Path.GetTempPath()));
 
-            lista.Add(new CategoriaLimpieza("Temporales de Windows",
+            lista.Add(new CategoriaLimpieza(L.T("Temporales de Windows", "Windows temporary files"),
                 @"C:\Windows\Temp.", true)
                 .Carpeta(Path.Combine(windows, "Temp")));
 
@@ -86,8 +87,9 @@ namespace WindowsAC.Nucleo
             string perfilesFirefox = Path.Combine(local, @"Mozilla\Firefox\Profiles");
             if (Directory.Exists(perfilesFirefox))
             {
-                CategoriaLimpieza ff = new CategoriaLimpieza("Caché de Mozilla Firefox",
-                    "Caché web de los perfiles. No borra historial, contraseñas ni sesiones. Cierra el navegador antes.", true);
+                CategoriaLimpieza ff = new CategoriaLimpieza(L.T("Caché de Mozilla Firefox", "Mozilla Firefox cache"),
+                    L.T("Caché web de los perfiles. No borra historial, contraseñas ni sesiones. Cierra el navegador antes.", "Web cache of all profiles. Doesn't delete history, passwords or sessions. Close the browser first."), true);
+                ff.Navegador = true;
                 foreach (string perfil in DirectoriosSeguros(perfilesFirefox))
                 {
                     ff.Carpeta(Path.Combine(perfil, "cache2"));
@@ -96,34 +98,34 @@ namespace WindowsAC.Nucleo
                 lista.Add(ff);
             }
 
-            CategoriaLimpieza wu = new CategoriaLimpieza("Descargas de Windows Update",
-                @"Paquetes ya descargados en SoftwareDistribution\Download. Se detiene Windows Update mientras se borran.", true)
+            CategoriaLimpieza wu = new CategoriaLimpieza(L.T("Descargas de Windows Update", "Windows Update downloads"),
+                L.T(@"Paquetes ya descargados en SoftwareDistribution\Download. Se detiene Windows Update mientras se borran.", @"Already downloaded packages in SoftwareDistribution\Download. Windows Update is stopped while they are deleted."), true)
                 .Carpeta(Path.Combine(windows, @"SoftwareDistribution\Download"));
             wu.DetenerWindowsUpdate = true;
             lista.Add(wu);
 
-            lista.Add(new CategoriaLimpieza("Caché de sombreadores de DirectX",
-                "Se regenera sola. Los primeros arranques de juegos pueden tardar algo más.", true)
+            lista.Add(new CategoriaLimpieza(L.T("Caché de sombreadores de DirectX", "DirectX shader cache"),
+                L.T("Se regenera sola. Los primeros arranques de juegos pueden tardar algo más.", "Rebuilds itself. The first game launches may take a bit longer."), true)
                 .Carpeta(Path.Combine(local, "D3DSCache")));
 
-            lista.Add(new CategoriaLimpieza("Caché de sombreadores de NVIDIA",
-                "DXCache, GLCache y NV_Cache. Se regeneran solas.", true)
+            lista.Add(new CategoriaLimpieza(L.T("Caché de sombreadores de NVIDIA", "NVIDIA shader cache"),
+                L.T("DXCache, GLCache y NV_Cache. Se regeneran solas.", "DXCache, GLCache and NV_Cache. They rebuild themselves."), true)
                 .Carpeta(Path.Combine(local, @"NVIDIA\DXCache"))
                 .Carpeta(Path.Combine(local, @"NVIDIA\GLCache"))
                 .Carpeta(Path.Combine(localLow, @"NVIDIA\PerDriverVersion\DXCache"))
                 .Carpeta(Path.Combine(localLow, @"NVIDIA\PerDriverVersion\GLCache"))
                 .Carpeta(Path.Combine(datosProgramas, @"NVIDIA Corporation\NV_Cache")));
 
-            lista.Add(new CategoriaLimpieza("Caché de sombreadores de AMD e Intel",
-                "Cachés de sombreadores de otras tarjetas gráficas.", true)
+            lista.Add(new CategoriaLimpieza(L.T("Caché de sombreadores de AMD e Intel", "AMD and Intel shader cache"),
+                L.T("Cachés de sombreadores de otras tarjetas gráficas.", "Shader caches of other graphics cards."), true)
                 .Carpeta(Path.Combine(local, @"AMD\DxCache"))
                 .Carpeta(Path.Combine(local, @"AMD\DxcCache"))
                 .Carpeta(Path.Combine(local, @"AMD\GLCache"))
                 .Carpeta(Path.Combine(local, @"AMD\VkCache"))
                 .Carpeta(Path.Combine(localLow, @"Intel\ShaderCache")));
 
-            lista.Add(new CategoriaLimpieza("Informes de errores y volcados",
-                "Informes de Windows Error Reporting y volcados de programas que se cerraron.", true)
+            lista.Add(new CategoriaLimpieza(L.T("Informes de errores y volcados", "Error reports and dumps"),
+                L.T("Informes de Windows Error Reporting y volcados de programas que se cerraron.", "Windows Error Reporting reports and dumps of programs that crashed."), true)
                 .Carpeta(Path.Combine(datosProgramas, @"Microsoft\Windows\WER\ReportArchive"))
                 .Carpeta(Path.Combine(datosProgramas, @"Microsoft\Windows\WER\ReportQueue"))
                 .Carpeta(Path.Combine(local, @"Microsoft\Windows\WER\ReportArchive"))
@@ -131,13 +133,13 @@ namespace WindowsAC.Nucleo
                 .Carpeta(Path.Combine(local, "CrashDumps")));
 
             string explorer = Path.Combine(local, @"Microsoft\Windows\Explorer");
-            lista.Add(new CategoriaLimpieza("Caché de miniaturas",
-                "Miniaturas de imágenes y vídeos. El Explorador bloquea algunas mientras está abierto.", false)
+            lista.Add(new CategoriaLimpieza(L.T("Caché de miniaturas", "Thumbnail cache"),
+                L.T("Miniaturas de imágenes y vídeos. El Explorador bloquea algunas mientras está abierto.", "Image and video thumbnails. Explorer locks some of them while it's open."), false)
                 .Archivos_(explorer, "thumbcache_*.db")
                 .Archivos_(explorer, "iconcache_*.db"));
 
-            CategoriaLimpieza papelera = new CategoriaLimpieza("Papelera de reciclaje",
-                "Vacía la papelera de todas las unidades. Esto sí borra archivos tuyos que ya enviaste a la papelera.", false);
+            CategoriaLimpieza papelera = new CategoriaLimpieza(L.T("Papelera de reciclaje", "Recycle Bin"),
+                L.T("Vacía la papelera de todas las unidades. Esto sí borra archivos tuyos que ya enviaste a la papelera.", "Empties the Recycle Bin on all drives. This does delete your own files that you already sent to the bin."), false);
             papelera.EsPapelera = true;
             lista.Add(papelera);
 
@@ -147,8 +149,9 @@ namespace WindowsAC.Nucleo
         private static void AgregarChromium(List<CategoriaLimpieza> lista, string navegador, string datosUsuario)
         {
             if (!Directory.Exists(datosUsuario)) return;
-            CategoriaLimpieza c = new CategoriaLimpieza("Caché de " + navegador,
-                "Caché web y de GPU de todos los perfiles. No borra historial, contraseñas ni sesiones. Cierra el navegador antes.", true);
+            CategoriaLimpieza c = new CategoriaLimpieza(L.T("Caché de " + navegador, navegador + " cache"),
+                L.T("Caché web y de GPU de todos los perfiles. No borra historial, contraseñas ni sesiones. Cierra el navegador antes.", "Web and GPU cache of all profiles. Doesn't delete history, passwords or sessions. Close the browser first."), true);
+            c.Navegador = true;
 
             foreach (string sub in new[] { "ShaderCache", "GrShaderCache", "GraphiteDawnCache", "Cache", "Code Cache", "GPUCache" })
                 c.Carpeta(Path.Combine(datosUsuario, sub));
@@ -238,8 +241,8 @@ namespace WindowsAC.Nucleo
             if (Sistema.Simulacion)
             {
                 Medir(c);
-                Registro.Info("Limpieza '" + c.Nombre + "': se borrarían " + Sistema.FormatearTamano(c.Tamano) +
-                              " (" + c.Archivos + " archivos).");
+                Registro.Info(L.T("Limpieza '", "Cleanup '") + c.Nombre + L.T("': se borrarían ", "': would delete ") + Sistema.FormatearTamano(c.Tamano) +
+                              " (" + c.Archivos + L.T(" archivos).", " files)."));
                 return 0;
             }
 
@@ -249,8 +252,8 @@ namespace WindowsAC.Nucleo
                 Papelera(out tam, out num);
                 int r = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
                 if (r != 0 && num > 0)
-                    Registro.Aviso("Vaciar la papelera devolvió el código 0x" + r.ToString("X8"));
-                Registro.Info("Limpieza 'Papelera de reciclaje': liberados " + Sistema.FormatearTamano(tam) + " (" + num + " elementos).");
+                    Registro.Aviso(L.T("Vaciar la papelera devolvió el código 0x", "Emptying the Recycle Bin returned code 0x") + r.ToString("X8"));
+                Registro.Info(L.T("Limpieza 'Papelera de reciclaje': liberados ", "Cleanup 'Recycle Bin': freed ") + Sistema.FormatearTamano(tam) + " (" + num + L.T(" elementos).", " items)."));
                 return tam;
             }
 
@@ -286,8 +289,8 @@ namespace WindowsAC.Nucleo
                 if (reanudarWu) IniciarServicio("wuauserv");
             }
 
-            Registro.Info("Limpieza '" + c.Nombre + "': liberados " + Sistema.FormatearTamano(liberado) + " (" +
-                          borrados + " archivos borrados, " + omitidos + " omitidos por estar en uso o protegidos).");
+            Registro.Info(L.T("Limpieza '", "Cleanup '") + c.Nombre + L.T("': liberados ", "': freed ") + Sistema.FormatearTamano(liberado) + " (" +
+                          borrados + L.T(" archivos borrados, ", " files deleted, ") + omitidos + L.T(" omitidos por estar en uso o protegidos).", " skipped because they were in use or protected)."));
             return liberado;
         }
 
@@ -316,7 +319,7 @@ namespace WindowsAC.Nucleo
             bool enMarcha = salida.Contains("RUNNING");
             if (enMarcha)
             {
-                Registro.Info("Deteniendo el servicio " + nombre + "…");
+                Registro.Info(L.T("Deteniendo el servicio ", "Stopping service ") + nombre + "…");
                 Sistema.Ejecutar(Sistema.RutaSistema("net.exe"), "stop " + nombre + " /y", out salida);
             }
             return enMarcha;
@@ -325,7 +328,7 @@ namespace WindowsAC.Nucleo
         private static void IniciarServicio(string nombre)
         {
             string salida;
-            Registro.Info("Reiniciando el servicio " + nombre + "…");
+            Registro.Info(L.T("Reiniciando el servicio ", "Restarting service ") + nombre + "…");
             Sistema.Ejecutar(Sistema.RutaSistema("net.exe"), "start " + nombre, out salida);
         }
 

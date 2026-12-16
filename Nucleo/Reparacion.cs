@@ -91,10 +91,10 @@ namespace WindowsAC.Nucleo
         public static int Ejecutar(string exe, string argumentos, Encoding codificacion, ConsolaEnVivo consola)
         {
             consola.AgregarLinea("> " + exe + " " + argumentos);
-            Registro.Info("Ejecutando: " + exe + " " + argumentos);
+            Registro.Info(L.T("Ejecutando: ", "Running: ") + exe + " " + argumentos);
             if (Sistema.Simulacion)
             {
-                consola.AgregarLinea("[SIMULACIÓN] No se ejecuta.");
+                consola.AgregarLinea(L.T("[SIMULACIÓN] No se ejecuta.", "[SIMULATION] Not executed."));
                 return 0;
             }
 
@@ -121,8 +121,8 @@ namespace WindowsAC.Nucleo
                 if (!string.IsNullOrEmpty(err)) consola.AgregarLinea(err);
                 actual = null;
                 consola.AgregarLinea("");
-                consola.AgregarLinea("Código de salida: " + p.ExitCode);
-                Registro.Info(Path(exe) + " terminó con código " + p.ExitCode + (cancelado ? " (cancelado)" : ""));
+                consola.AgregarLinea(L.T("Código de salida: ", "Exit code: ") + p.ExitCode);
+                Registro.Info(Path(exe) + L.T(" terminó con código ", " ended with code ") + p.ExitCode + (cancelado ? L.T(" (cancelado)", " (cancelled)") : ""));
                 return p.ExitCode;
             }
         }
@@ -141,7 +141,7 @@ namespace WindowsAC.Nucleo
                 if (p != null && !p.HasExited)
                 {
                     p.Kill();
-                    Registro.Aviso("Reparación cancelada por el usuario.");
+                    Registro.Aviso(L.T("Reparación cancelada por el usuario.", "Repair cancelled by the user."));
                 }
             }
             catch { }

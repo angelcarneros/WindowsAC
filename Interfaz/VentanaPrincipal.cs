@@ -32,7 +32,7 @@ namespace WindowsAC.Interfaz
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
 
-            Text = "WindowsAC" + (Sistema.Simulacion ? "  ·  modo simulación" : "");
+            Text = "WindowsAC" + (Sistema.Simulacion ? L.T("  ·  modo simulación", "  ·  simulation mode") : "");
             Size = new Size(1260, 820);
             MinimumSize = new Size(1100, 700);
             StartPosition = FormStartPosition.CenterScreen;
@@ -67,11 +67,25 @@ namespace WindowsAC.Interfaz
             subtitulo.Dock = DockStyle.Fill;
             subtitulo.Margin = new Padding(2, 0, 0, 0);
             bool admin = Sistema.EsAdministrador();
-            pildora.Text = Sistema.Simulacion ? "Modo simulación" : admin ? "Sistema listo" : "Sin permisos de administrador";
+            pildora.Text = Sistema.Simulacion ? L.T("Modo simulación", "Simulation mode") : admin ? L.T("Sistema listo", "System ready") : L.T("Sin permisos de administrador", "No administrator rights");
             pildora.Color = Sistema.Simulacion ? Tema.Acento : admin ? Tema.Exito : Tema.Aviso;
-            pildora.Margin = new Padding(12, 8, 0, 0);
+            pildora.Margin = new Padding(12, 2, 0, 0);
+            // Idioma: inglés (principal) o español. Al cambiarlo la ventana se vuelve a abrir en la misma sección.
+            Segmentado idioma = new Segmentado("English", "Español");
+            idioma.Seleccion = L.Ingles ? 0 : 1;
+            idioma.Size = new Size(168, 28);
+            idioma.Margin = new Padding(0, 0, 0, 0);
+            idioma.Cambio += delegate { CambiarIdioma(idioma.Seleccion == 0, idioma); };
+            selectorIdioma = idioma;
+            FlowLayoutPanel derecha = new FlowLayoutPanel();
+            derecha.AutoSize = true;
+            derecha.WrapContents = false;
+            derecha.BackColor = Tema.Fondo;
+            derecha.Margin = new Padding(12, 6, 0, 0);
+            derecha.Controls.Add(idioma);
+            derecha.Controls.Add(pildora);
             cabecera.Controls.Add(titulo, 0, 0);
-            cabecera.Controls.Add(pildora, 1, 0);
+            cabecera.Controls.Add(derecha, 1, 0);
             cabecera.Controls.Add(subtitulo, 0, 1);
             cabecera.SetColumnSpan(subtitulo, 2);
 
@@ -88,7 +102,7 @@ namespace WindowsAC.Interfaz
             lblEstado.ForeColor = Tema.TextoTenue;
             lblEstado.TextAlign = ContentAlignment.MiddleLeft;
             lblEstado.AutoEllipsis = true;
-            lblEstado.Text = "Listo";
+            lblEstado.Text = L.T("Listo", "Ready");
             Panel huecoBarra = new Panel();
             huecoBarra.Dock = DockStyle.Right;
             huecoBarra.Width = 260;
@@ -128,7 +142,7 @@ namespace WindowsAC.Interfaz
             logo.Size = new Size(36, 36);
             Label nombre = Tema.Etiqueta("WindowsAC", Tema.Marca, Tema.Texto);
             nombre.Location = new Point(68, 18);
-            Label lema = Tema.Etiqueta("Limpia · Optimiza · Deshace", Tema.Pequena, Tema.TextoTenue);
+            Label lema = Tema.Etiqueta(L.T("Limpia · Optimiza · Deshace", "Clean · Optimize · Undo"), Tema.Pequena, Tema.TextoTenue);
             lema.Location = new Point(69, 42);
             marca.Controls.Add(logo);
             marca.Controls.Add(nombre);
@@ -141,26 +155,26 @@ namespace WindowsAC.Interfaz
 
             y = 6;
             Encabezado("GENERAL");
-            Seccion("panel", "Panel", Tema.IcoInicio, new PaginaPanel());
-            Encabezado("LIMPIEZA");
-            Seccion("limpieza", "Limpieza", Tema.IcoBorrar, new PaginaLimpieza());
-            Seccion("restos", "Restos de programas", Tema.IcoCarpeta, new PaginaRestos());
-            Seccion("registro", "Registro de Windows", Tema.IcoCodigo, new PaginaRegistroWin());
-            Seccion("apps", "Aplicaciones", Tema.IcoApps, new PaginaApps());
-            Encabezado("OPTIMIZACIÓN");
-            Seccion("privacidad", "Privacidad", Tema.IcoCandado, new PaginaAjustes(Catalogo.Privacidad, "Privacidad",
-                "Que Windows comparta lo mínimo: telemetría, anuncios, IA y permisos. Cada interruptor se puede deshacer.", true));
-            Seccion("rendimiento", "Rendimiento", Tema.IcoVelocidad, new PaginaAjustes(Catalogo.Rendimiento, "Rendimiento",
-                "Ajustes para que Windows vaya más fluido y responda más rápido.", false));
-            Seccion("sistema", "Sistema", Tema.IcoAjustes, new PaginaAjustes(Catalogo.SistemaCat, "Sistema",
-                "Windows Update, almacenamiento, arranque, controladores, teclado y ratón.", false));
-            Seccion("personalizacion", "Personalización", Tema.IcoPincel, new PaginaAjustes(Catalogo.Personalizacion, "Personalización",
-                "Explorador de archivos, barra de tareas, menú Inicio y apariencia.", false));
-            Encabezado("HERRAMIENTAS");
-            Seccion("inicio", "Programas de inicio", Tema.IcoEncendido, new PaginaInicio());
-            Seccion("tareas", "Tareas programadas", Tema.IcoReloj, new PaginaTareas());
-            Seccion("reparar", "Reparar Windows", Tema.IcoReparar, new PaginaReparar());
-            Seccion("historial", "Historial", Tema.IcoHistorial, new PaginaHistorial());
+            Seccion("panel", L.T("Panel", "Dashboard"), Tema.IcoInicio, new PaginaPanel());
+            Encabezado(L.T("LIMPIEZA", "CLEANUP"));
+            Seccion("limpieza", L.T("Limpieza", "Cleanup"), Tema.IcoBorrar, new PaginaLimpieza());
+            Seccion("restos", L.T("Restos de programas", "Leftover folders"), Tema.IcoCarpeta, new PaginaRestos());
+            Seccion("registro", L.T("Registro de Windows", "Windows Registry"), Tema.IcoCodigo, new PaginaRegistroWin());
+            Seccion("apps", L.T("Aplicaciones", "Apps"), Tema.IcoApps, new PaginaApps());
+            Encabezado(L.T("OPTIMIZACIÓN", "OPTIMIZATION"));
+            Seccion("privacidad", L.T("Privacidad", "Privacy"), Tema.IcoCandado, new PaginaAjustes(Catalogo.Privacidad, L.T("Privacidad", "Privacy"),
+                L.T("Que Windows comparta lo mínimo: telemetría, anuncios, IA y permisos. Cada interruptor se puede deshacer.", "Make Windows share as little as possible: telemetry, ads, AI and permissions. Every switch can be undone."), true));
+            Seccion("rendimiento", L.T("Rendimiento", "Performance"), Tema.IcoVelocidad, new PaginaAjustes(Catalogo.Rendimiento, L.T("Rendimiento", "Performance"),
+                L.T("Ajustes para que Windows vaya más fluido y responda más rápido.", "Tweaks to make Windows smoother and more responsive."), false));
+            Seccion("sistema", L.T("Sistema", "System"), Tema.IcoAjustes, new PaginaAjustes(Catalogo.SistemaCat, L.T("Sistema", "System"),
+                L.T("Windows Update, almacenamiento, arranque, controladores, teclado y ratón.", "Windows Update, storage, startup, drivers, keyboard and mouse."), false));
+            Seccion("personalizacion", L.T("Personalización", "Personalization"), Tema.IcoPincel, new PaginaAjustes(Catalogo.Personalizacion, L.T("Personalización", "Personalization"),
+                L.T("Explorador de archivos, barra de tareas, menú Inicio y apariencia.", "File Explorer, taskbar, Start menu and appearance."), false));
+            Encabezado(L.T("HERRAMIENTAS", "TOOLS"));
+            Seccion("inicio", L.T("Programas de inicio", "Startup apps"), Tema.IcoEncendido, new PaginaInicio());
+            Seccion("tareas", L.T("Tareas programadas", "Scheduled tasks"), Tema.IcoReloj, new PaginaTareas());
+            Seccion("reparar", L.T("Reparar Windows", "Repair Windows"), Tema.IcoReparar, new PaginaReparar());
+            Seccion("historial", L.T("Historial", "History"), Tema.IcoHistorial, new PaginaHistorial());
 
             // Pie de la barra: punto de restauración.
             Panel pie = new Panel();
@@ -174,15 +188,15 @@ namespace WindowsAC.Interfaz
             Interruptor swPunto = new Interruptor();
             swPunto.Location = new Point(22, 22);
             swPunto.Size = new Size(38, 20);
-            swPunto.Fijar(true);
+            swPunto.Fijar(PuntoRestauracion.Activado);
             swPunto.CambioEstado += delegate
             {
                 PuntoRestauracion.Activado = swPunto.Marcado;
-                Registro.Info("Punto de restauración automático: " + (swPunto.Marcado ? "activado" : "desactivado"));
+                Registro.Info(L.T("Punto de restauración automático: ", "Automatic restore point: ") + (swPunto.Marcado ? L.T("activado", "on") : L.T("desactivado", "off")));
             };
-            Label lp1 = Tema.Etiqueta("Punto de restauración", Tema.Normal, Tema.Texto);
+            Label lp1 = Tema.Etiqueta(L.T("Punto de restauración", "Restore point"), Tema.Normal, Tema.Texto);
             lp1.Location = new Point(70, 14);
-            Label lp2 = Tema.Etiqueta("antes del primer cambio", Tema.Pequena, Tema.TextoTenue);
+            Label lp2 = Tema.Etiqueta(L.T("antes del primer cambio", "before the first change"), Tema.Pequena, Tema.TextoTenue);
             lp2.Location = new Point(70, 34);
             pie.Controls.Add(swPunto);
             pie.Controls.Add(lp1);
@@ -204,11 +218,37 @@ namespace WindowsAC.Interfaz
                 Navegar(inicial);
                 if (!admin && !Sistema.Simulacion)
                 {
-                    MessageBox.Show(this, "WindowsAC no se está ejecutando como administrador, así que no podrá aplicar cambios.\n" +
+                    MessageBox.Show(this, L.T("WindowsAC no se está ejecutando como administrador, así que no podrá aplicar cambios.\n" +
                                           "Ciérrala y ábrela con «Ejecutar como administrador».",
+                                          "WindowsAC is not running as administrator, so it cannot apply changes.\n" +
+                                          "Close it and open it with \"Run as administrator\"."),
                         "WindowsAC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
+        }
+
+        /// <summary>Si no es null, al cerrarse la ventana se vuelve a abrir en esta sección (cambio de idioma).</summary>
+        public string ReabrirEn;
+        public Rectangle LimitesAlCerrar;
+        public FormWindowState EstadoAlCerrar;
+        private Segmentado selectorIdioma;
+        private string seccionActual = "panel";
+
+        private void CambiarIdioma(bool ingles, Segmentado selector)
+        {
+            if (ingles == L.Ingles) return;
+            if (bloqueos > 0)
+            {
+                selector.Seleccion = L.Ingles ? 0 : 1;
+                return;
+            }
+            L.Guardar(ingles);
+            Catalogo.Reiniciar();
+            Registro.Info(L.T("Idioma cambiado a español.", "Language changed to English."));
+            ReabrirEn = seccionActual;
+            EstadoAlCerrar = WindowState == FormWindowState.Minimized ? FormWindowState.Normal : WindowState;
+            LimitesAlCerrar = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            Close();
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -253,6 +293,7 @@ namespace WindowsAC.Interfaz
                 s.Key.Activo = esta;
                 s.Value.Visible = esta;
             }
+            v.seccionActual = clave;
             v.titulo.Text = destino.Value.Titulo;
             v.subtitulo.Text = destino.Value.Subtitulo;
             v.ResumeLayout(true);
@@ -279,6 +320,7 @@ namespace WindowsAC.Interfaz
             v.bloqueos++;
             if (v.bloqueos > 1) return;
             v.menu.Enabled = false;
+            if (v.selectorIdioma != null) v.selectorIdioma.Enabled = false;
             v.UseWaitCursor = true;
             v.barraProgreso.Valor = 0;
             v.barraProgreso.Indeterminada = true;
@@ -293,6 +335,7 @@ namespace WindowsAC.Interfaz
             v.bloqueos--;
             if (v.bloqueos > 0) return;
             v.menu.Enabled = true;
+            if (v.selectorIdioma != null) v.selectorIdioma.Enabled = true;
             v.UseWaitCursor = false;
             v.barraProgreso.Indeterminada = false;
             v.barraProgreso.Visible = false;
@@ -331,7 +374,7 @@ namespace WindowsAC.Interfaz
                 v.BeginInvoke(new Action<string>(Estado), texto);
                 return;
             }
-            v.lblEstado.Text = string.IsNullOrEmpty(texto) ? "Listo" : texto;
+            v.lblEstado.Text = string.IsNullOrEmpty(texto) ? L.T("Listo", "Ready") : texto;
         }
     }
 }

@@ -48,13 +48,13 @@ try {
 
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se crearía un punto de restauración antes de aplicar cambios.");
+                Registro.Info(L.T("Se crearía un punto de restauración antes de aplicar cambios.", "A restore point would be created before applying changes."));
                 resuelto = true;
                 return true;
             }
 
-            if (estado != null) estado("Creando punto de restauración (puede tardar un minuto)…");
-            Registro.Info("Creando punto de restauración…");
+            if (estado != null) estado(L.T("Creando punto de restauración (puede tardar un minuto)…", "Creating restore point (this may take a minute)…"));
+            Registro.Info(L.T("Creando punto de restauración…", "Creating restore point…"));
             string salida = "";
             await Task.Run(delegate
             {
@@ -65,7 +65,7 @@ try {
 
             if (salida.Contains("RESULTADO:OK"))
             {
-                Registro.Info("Punto de restauración creado.");
+                Registro.Info(L.T("Punto de restauración creado.", "Restore point created."));
                 resuelto = true;
                 return true;
             }
@@ -73,18 +73,22 @@ try {
             string motivo = salida.Trim();
             int i = motivo.IndexOf("RESULTADO:ERROR", StringComparison.Ordinal);
             if (i >= 0) motivo = motivo.Substring(i + "RESULTADO:ERROR".Length).Trim();
-            Registro.Error("No se pudo crear el punto de restauración: " + motivo);
+            Registro.Error(L.T("No se pudo crear el punto de restauración: ", "Could not create the restore point: ") + motivo);
 
             DialogResult r = MessageBox.Show(ventana,
-                "No se pudo crear el punto de restauración.\n\n" + motivo +
+                L.T("No se pudo crear el punto de restauración.\n\n", "Could not create the restore point.\n\n") + motivo + L.T(
                 "\n\nSuele deberse a que la Protección del sistema está desactivada en C: " +
                 "(Panel de control > Sistema > Protección del sistema).\n\n" +
                 "Cada ajuste de WindowsAC guarda igualmente su propia copia para deshacerlo.\n" +
                 "¿Quieres continuar sin punto de restauración?",
-                "Punto de restauración", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                "\n\nThis is usually because System Protection is turned off on C: " +
+                "(Control Panel > System > System Protection).\n\n" +
+                "Each WindowsAC tweak still saves its own backup so it can be undone.\n" +
+                "Do you want to continue without a restore point?"),
+                L.T("Punto de restauración", "Restore point"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (r == DialogResult.Yes)
             {
-                Registro.Aviso("El usuario decidió continuar sin punto de restauración.");
+                Registro.Aviso(L.T("El usuario decidió continuar sin punto de restauración.", "The user chose to continue without a restore point."));
                 resuelto = true;
                 return true;
             }

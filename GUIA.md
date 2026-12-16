@@ -4,6 +4,9 @@ Herramienta de escritorio para **limpiar, optimizar y proteger la privacidad de 
 **todo lo que cambia se puede deshacer**. Está escrita desde cero en C# (WinForms, .NET), con un tema oscuro morado
 (fondo `#09090B`, superficies `#18181B`, acento `#A78BFA`, texto `#FAFAFA`).
 
+La interfaz está en **inglés** y se puede poner en **español** con el selector *English | Español* de la esquina
+superior derecha. La elección se recuerda para la próxima vez.
+
 Siempre pide permisos de administrador al abrirse. Los necesita para tocar HKLM, servicios, tareas, DISM y SFC.
 
 ---
@@ -151,6 +154,8 @@ Para abrir directamente una sección:
 
 `--pagina=panel|limpieza|restos|registro|apps|privacidad|rendimiento|sistema|personalizacion|inicio|tareas|reparar|historial`
 
+Para abrirla en un idioma solo esta vez (sin cambiar la elección guardada): `--lang=es` o `--lang=en`.
+
 ### Avisos
 
 - En **Restos de programas** se usa una heurística: las carpetas que no están vacías son *sospechosas*, no seguras
@@ -172,7 +177,8 @@ Para abrir directamente una sección:
 WindowsAC.csproj       Proyecto (.NET 8, WinForms, x64)
 app.manifest           Pide administrador (requireAdministrator)
 app.ico                Icono
-Program.cs             Arranque y argumentos (--simulacion, --pagina=)
+Program.cs             Arranque y argumentos (--simulacion, --pagina=, --lang=)
+Idioma.cs              Idioma de la interfaz: L.T("español", "English"), inglés por defecto
 Nucleo/
   Sistema.cs           Rutas, procesos, PowerShell, modo simulación, reinicio del Explorador
   Registro.cs          Registro de acciones (registro.log)

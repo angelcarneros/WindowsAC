@@ -70,24 +70,24 @@ namespace WindowsAC.Interfaz
             izquierda.AutoSize = true;
             izquierda.WrapContents = false;
             izquierda.Margin = Padding.Empty;
-            BotonAC rapida = new BotonAC("Selección rápida  ▾", EstiloBoton.Secundario);
+            BotonAC rapida = new BotonAC(L.T("Selección rápida  ▾", "Quick select  ▾"), EstiloBoton.Secundario);
             rapida.Icono = Tema.IcoEstrella;
             ContextMenuStrip menu = Tema.Menu();
-            menu.Items.Add(presetEsTodo ? "Privacidad total (marcar todo)" : "Marcar los recomendados", null, delegate { Preseleccionar(presetEsTodo); });
-            if (presetEsTodo) menu.Items.Add("Marcar solo los recomendados", null, delegate { Preseleccionar(false); });
-            else menu.Items.Add("Marcar todo", null, delegate { Preseleccionar(true); });
+            menu.Items.Add(presetEsTodo ? L.T("Privacidad total (marcar todo)", "Full privacy (select all)") : L.T("Marcar los recomendados", "Select recommended"), null, delegate { Preseleccionar(presetEsTodo); });
+            if (presetEsTodo) menu.Items.Add(L.T("Marcar solo los recomendados", "Select only recommended"), null, delegate { Preseleccionar(false); });
+            else menu.Items.Add(L.T("Marcar todo", "Select all"), null, delegate { Preseleccionar(true); });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Desmarcar todo (deshacer todo)", null, delegate { Marcar(f => false); });
+            menu.Items.Add(L.T("Desmarcar todo (deshacer todo)", "Unselect all (undo everything)"), null, delegate { Marcar(f => false); });
             rapida.Click += delegate { menu.Show(rapida, new Point(0, rapida.Height + 4)); };
             izquierda.Controls.Add(rapida);
-            izquierda.Controls.Add(new BotonAC("Limpiar selección", EstiloBoton.Secundario) { Icono = "" });
+            izquierda.Controls.Add(new BotonAC(L.T("Limpiar selección", "Clear selection"), EstiloBoton.Secundario) { Icono = "" });
             izquierda.Controls[izquierda.Controls.Count - 1].Click += delegate { Descartar(); };
-            BotonAC detectar = new BotonAC("Volver a detectar", EstiloBoton.Fantasma);
+            BotonAC detectar = new BotonAC(L.T("Volver a detectar", "Detect again"), EstiloBoton.Fantasma);
             detectar.Icono = "";
             detectar.Click += delegate { Recargar(); };
             izquierda.Controls.Add(detectar);
 
-            buscador = Tema.Buscador("Buscar ajustes…", 220);
+            buscador = Tema.Buscador(L.T("Buscar ajustes…", "Search tweaks…"), 220);
             buscador.TextoCambiado += delegate { Filtrar(); };
 
             arriba.Controls.Add(izquierda, 0, 0);
@@ -108,9 +108,9 @@ namespace WindowsAC.Interfaz
             botones.AutoSize = true;
             botones.WrapContents = false;
             botones.BackColor = Tema.Superficie;
-            btnDescartar = new BotonAC("Descartar", EstiloBoton.Fantasma);
+            btnDescartar = new BotonAC(L.T("Descartar", "Discard"), EstiloBoton.Fantasma);
             btnDescartar.Click += delegate { Descartar(); };
-            btnAplicar = new BotonAC("Aplicar cambios", EstiloBoton.Primario);
+            btnAplicar = new BotonAC(L.T("Aplicar cambios", "Apply changes"), EstiloBoton.Primario);
             btnAplicar.Icono = Tema.IcoCheck;
             btnAplicar.Margin = Padding.Empty;
             btnAplicar.Click += delegate { Aplicar(); };
@@ -140,7 +140,7 @@ namespace WindowsAC.Interfaz
                 Grupo g = grupos.FirstOrDefault(x => x.Nombre == a.Grupo);
                 if (g == null)
                 {
-                    g = CrearGrupo(a.Grupo ?? "Otros");
+                    g = CrearGrupo(a.Grupo ?? L.T("Otros", "Other"));
                     grupos.Add(g);
                 }
                 Fila f = CrearFila(a);
@@ -356,7 +356,7 @@ namespace WindowsAC.Interfaz
         {
             Dictionary<Ajuste, bool> estados = new Dictionary<Ajuste, bool>();
             List<Ajuste> ajustes = filas.Select(f => f.Ajuste).ToList();
-            await Trabajar("Detectando qué ajustes ya están aplicados…", delegate
+            await Trabajar(L.T("Detectando qué ajustes ya están aplicados…", "Detecting which tweaks are already applied…"), delegate
             {
                 Tareas.Listar(true);
                 foreach (Ajuste a in ajustes)
@@ -401,9 +401,9 @@ namespace WindowsAC.Interfaz
                 }
 
                 List<string> etiquetas = new List<string>();
-                if (pendiente) etiquetas.Add(f.Interruptor.Marcado ? "● Se aplicará" : "● Se deshará");
-                else if (f.Aplicado) etiquetas.Add("✓ Aplicado");
-                if (f.Ajuste.Recomendado) etiquetas.Add("Recomendado");
+                if (pendiente) etiquetas.Add(f.Interruptor.Marcado ? L.T("● Se aplicará", "● Will be applied") : L.T("● Se deshará", "● Will be undone"));
+                else if (f.Aplicado) etiquetas.Add(L.T("✓ Aplicado", "✓ Applied"));
+                if (f.Ajuste.Recomendado) etiquetas.Add(L.T("Recomendado", "Recommended"));
                 if (!string.IsNullOrEmpty(f.Ajuste.Aviso)) etiquetas.Add(f.Ajuste.Aviso);
                 f.Etiquetas.Text = string.Join("  ·  ", etiquetas.ToArray());
                 f.Etiquetas.Visible = etiquetas.Count > 0;
@@ -412,14 +412,14 @@ namespace WindowsAC.Interfaz
             foreach (Grupo g in grupos)
             {
                 int a = g.Filas.Count(f => f.Aplicado);
-                g.Contador.Text = cargado ? a + " de " + g.Filas.Count : g.Filas.Count + " ajustes";
+                g.Contador.Text = cargado ? a + L.T(" de ", " of ") + g.Filas.Count : g.Filas.Count + L.T(" ajustes", " tweaks");
             }
             btnAplicar.Enabled = n > 0;
             btnDescartar.Enabled = n > 0;
-            if (!cargado) lblPendientes.Text = "Detectando el estado actual…";
-            else if (n == 0) lblPendientes.Text = filas.Count(f => f.Aplicado) + " de " + filas.Count + " ajustes aplicados · sin cambios pendientes";
-            else lblPendientes.Text = n + (n == 1 ? " cambio pendiente" : " cambios pendientes") +
-                                      " (" + ap + " por aplicar, " + des + " por deshacer)";
+            if (!cargado) lblPendientes.Text = L.T("Detectando el estado actual…", "Detecting current state…");
+            else if (n == 0) lblPendientes.Text = filas.Count(f => f.Aplicado) + L.T(" de ", " of ") + filas.Count + L.T(" ajustes aplicados · sin cambios pendientes", " tweaks applied · no pending changes");
+            else lblPendientes.Text = n + (n == 1 ? L.T(" cambio pendiente", " pending change") : L.T(" cambios pendientes", " pending changes")) +
+                                      " (" + ap + L.T(" por aplicar, ", " to apply, ") + des + L.T(" por deshacer)", " to undo)");
             lblPendientes.ForeColor = n > 0 ? Tema.Pendiente : Tema.TextoSuave;
         }
 
@@ -463,43 +463,43 @@ namespace WindowsAC.Interfaz
             List<Fila> deshacer = cambios.Where(f => !f.Interruptor.Marcado).ToList();
             if (aplicar.Count > 0)
             {
-                sb.AppendLine("Se aplicarán:");
+                sb.AppendLine(L.T("Se aplicarán:", "Will be applied:"));
                 foreach (Fila f in aplicar) sb.AppendLine("  • " + f.Ajuste.Nombre);
             }
             if (deshacer.Count > 0)
             {
                 if (sb.Length > 0) sb.AppendLine();
-                sb.AppendLine("Se desharán (vuelven a como estaban):");
+                sb.AppendLine(L.T("Se desharán (vuelven a como estaban):", "Will be undone (back to how they were):"));
                 foreach (Fila f in deshacer) sb.AppendLine("  • " + f.Ajuste.Nombre);
             }
             sb.AppendLine();
-            sb.Append("¿Continuar?");
+            sb.Append(L.T("¿Continuar?", "Continue?"));
             if (!Confirmar(sb.ToString())) return;
             if (!await AsegurarPuntoRestauracion()) return;
 
             List<KeyValuePair<Ajuste, bool>> trabajo = cambios.Select(f => new KeyValuePair<Ajuste, bool>(f.Ajuste, f.Interruptor.Marcado)).ToList();
             List<string> errores = new List<string>();
             List<string> avisos = new List<string>();
-            await Trabajar("Aplicando cambios…", delegate
+            await Trabajar(L.T("Aplicando cambios…", "Applying changes…"), delegate
             {
                 foreach (KeyValuePair<Ajuste, bool> t in trabajo)
                 {
                     Progreso(trabajo.IndexOf(t), trabajo.Count);
-                    Estado((t.Value ? "Aplicando: " : "Deshaciendo: ") + t.Key.Nombre + "…");
+                    Estado((t.Value ? L.T("Aplicando: ", "Applying: ") : L.T("Deshaciendo: ", "Undoing: ")) + t.Key.Nombre + "…");
                     errores.AddRange(t.Value ? GestorAjustes.Aplicar(t.Key) : GestorAjustes.Deshacer(t.Key));
                     if (!string.IsNullOrEmpty(t.Key.Aviso) && !avisos.Contains(t.Key.Aviso)) avisos.Add(t.Key.Aviso);
                 }
             });
 
             string msg = Sistema.Simulacion
-                ? "Simulación terminada: no se ha cambiado nada. En el Historial está lo que se habría hecho."
-                : "Cambios terminados.";
+                ? L.T("Simulación terminada: no se ha cambiado nada. En el Historial está lo que se habría hecho.", "Simulation finished: nothing was changed. History shows what would have been done.")
+                : L.T("Cambios terminados.", "Changes finished.");
             List<string> otrosAvisos = avisos.Where(x => x != Catalogo.AvisoExplorador).ToList();
             if (otrosAvisos.Count > 0 && !Sistema.Simulacion)
-                msg += "\n\nPara que todo surta efecto: " + string.Join(", ", otrosAvisos.ToArray()).ToLowerInvariant() + ".";
+                msg += L.T("\n\nPara que todo surta efecto: ", "\n\nFor everything to take effect: ") + string.Join(", ", otrosAvisos.ToArray()).ToLowerInvariant() + ".";
             if (errores.Count > 0)
             {
-                msg += "\n\nAlgunos pasos no se pudieron completar (detalles en el Historial):\n" + string.Join("\n", errores.Take(10).ToArray());
+                msg += L.T("\n\nAlgunos pasos no se pudieron completar (detalles en el Historial):\n", "\n\nSome steps could not be completed (details in History):\n") + string.Join("\n", errores.Take(10).ToArray());
                 Error(msg);
             }
             else
@@ -508,10 +508,10 @@ namespace WindowsAC.Interfaz
             }
 
             if (avisos.Contains(Catalogo.AvisoExplorador) &&
-                Confirmar("Algunos cambios se ven al reiniciar el Explorador de Windows (barra de tareas y carpetas).\n\n" +
-                          "¿Reiniciarlo ahora? Las ventanas de carpetas abiertas se cerrarán."))
+                Confirmar(L.T("Algunos cambios se ven al reiniciar el Explorador de Windows (barra de tareas y carpetas).\n\n¿Reiniciarlo ahora? Las ventanas de carpetas abiertas se cerrarán.",
+                            "Some changes show up after restarting Windows Explorer (taskbar and folders).\n\nRestart it now? Open folder windows will close.")))
             {
-                await Trabajar("Reiniciando el Explorador…", delegate { Sistema.ReiniciarExplorador(); });
+                await Trabajar(L.T("Reiniciando el Explorador…", "Restarting Explorer…"), delegate { Sistema.ReiniciarExplorador(); });
             }
 
             Recargar();

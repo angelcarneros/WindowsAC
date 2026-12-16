@@ -58,7 +58,7 @@ namespace WindowsAC.Nucleo
                             int.TryParse(Convert.ToString(k.GetValue("CurrentBuildNumber")), out build);
                             if (build >= 22000) nombre = nombre.Replace("Windows 10", "Windows 11"); // ProductName no se actualizó en 11
                             string version = Convert.ToString(k.GetValue("DisplayVersion"));
-                            i.Windows = nombre + (version.Length > 0 ? " " + version : "") + " (compilación " + build + "." + k.GetValue("UBR", 0) + ")";
+                            i.Windows = nombre + (version.Length > 0 ? " " + version : "") + L.T(" (compilación ", " (build ") + build + "." + k.GetValue("UBR", 0) + ")";
                         }
                     }
                     using (RegistryKey k = b.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
@@ -144,23 +144,23 @@ namespace WindowsAC.Nucleo
         public static ResultadoAnalisis Ejecutar(Action<string> estado)
         {
             ResultadoAnalisis r = new ResultadoAnalisis();
-            estado("Midiendo temporales y cachés…");
+            estado(L.T("Midiendo temporales y cachés…", "Measuring temporary files and caches…"));
             foreach (CategoriaLimpieza c in Limpieza.Catalogo().Where(x => x.PorDefecto))
             {
                 Limpieza.Medir(c);
                 r.Basura += c.Tamano;
             }
-            estado("Revisando el registro…");
+            estado(L.T("Revisando el registro…", "Checking the registry…"));
             r.EntradasRegistro = LimpiezaRegistro.Analizar().Count;
-            estado("Buscando restos de programas…");
+            estado(L.T("Buscando restos de programas…", "Looking for program leftovers…"));
             r.CarpetasSobrantes = Restos.Analizar().Count;
-            estado("Contando programas de inicio…");
+            estado(L.T("Contando programas de inicio…", "Counting startup apps…"));
             r.ProgramasInicio = Inicio.Listar().Count(e => e.Activado);
-            estado("Comprobando los ajustes…");
+            estado(L.T("Comprobando los ajustes…", "Checking tweaks…"));
             r.Ajustes = EstadoAjustes();
             r.Fecha = DateTime.Now;
-            Registro.Info("Análisis del sistema: " + Sistema.FormatearTamano(r.Basura) + " de temporales, " + r.EntradasRegistro +
-                          " entradas huérfanas, " + r.CarpetasSobrantes + " carpetas sobrantes, " + r.ProgramasInicio + " programas de inicio.");
+            Registro.Info(L.T("Análisis del sistema: ", "System scan: ") + Sistema.FormatearTamano(r.Basura) + L.T(" de temporales, ", " of temporary files, ") + r.EntradasRegistro +
+                          L.T(" entradas huérfanas, ", " orphaned entries, ") + r.CarpetasSobrantes + L.T(" carpetas sobrantes, ", " leftover folders, ") + r.ProgramasInicio + L.T(" programas de inicio.", " startup apps."));
             return r;
         }
 

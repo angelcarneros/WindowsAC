@@ -17,21 +17,23 @@ namespace WindowsAC.Interfaz
 
         public PaginaLimpieza()
         {
-            Titulo = "Limpieza";
-            Subtitulo = "Temporales, cachés de navegadores, descargas de Windows Update y cachés de sombreadores. Primero se mide, luego tú decides.";
+            Titulo = L.T("Limpieza", "Cleanup");
+            Subtitulo = L.T("Temporales, cachés de navegadores, descargas de Windows Update y cachés de sombreadores. Primero se mide, luego tú decides.", "Temporary files, browser caches, Windows Update downloads and shader caches. First it measures, then you decide.");
 
             FlowLayoutPanel botones = Tema.BarraBotones();
-            botones.Controls.Add(Tema.Boton("Analizar", false, delegate { Analizar(); }));
-            botones.Controls.Add(Tema.Boton("Limpiar lo marcado", true, delegate { Limpiar(); }));
+            botones.Controls.Add(Tema.Boton(L.T("Analizar", "Scan"), false, delegate { Analizar(); }));
+            botones.Controls.Add(Tema.Boton(L.T("Limpiar lo marcado", "Clean selected"), true, delegate { Limpiar(); }));
             total = Tema.EtiquetaEstado();
             botones.Controls.Add(total);
 
-            lista = Tema.Lista(true, "Qué se limpia", "Tamaño", "Archivos", "Descripción");
+            lista = Tema.Lista(true, L.T("Qué se limpia", "What gets cleaned"), L.T("Tamaño", "Size"), L.T("Archivos", "Files"), L.T("Descripción", "Description"));
             lista.ItemChecked += delegate { if (!rellenando) ActualizarTotal(); };
 
             Controls.Add(Tema.Envolver(lista));
-            Controls.Add(Tema.Nota("Los archivos en uso se omiten. La limpieza no se puede deshacer, pero solo toca temporales y cachés que " +
-                                   "Windows y los programas vuelven a crear (salvo la papelera, que está desmarcada por defecto)."));
+            Controls.Add(Tema.Nota(L.T("Los archivos en uso se omiten. La limpieza no se puede deshacer, pero solo toca temporales y cachés que " +
+                                   "Windows y los programas vuelven a crear (salvo la papelera, que está desmarcada por defecto).",
+                                   "Files in use are skipped. Cleanup can't be undone, but it only touches temporary files and caches that " +
+                                   "Windows and your programs create again (except the Recycle Bin, which is unchecked by default).")));
             Controls.Add(botones);
         }
 
@@ -43,7 +45,7 @@ namespace WindowsAC.Interfaz
         private async void Analizar()
         {
             List<CategoriaLimpieza> nuevas = null;
-            bool ok = await Trabajar("Analizando cuánto espacio se puede liberar…", delegate
+            bool ok = await Trabajar(L.T("Analizando cuánto espacio se puede liberar…", "Measuring how much space can be freed…"), delegate
             {
                 nuevas = Limpieza.Catalogo();
                 foreach (CategoriaLimpieza c in nuevas)
@@ -64,7 +66,7 @@ namespace WindowsAC.Interfaz
             {
                 ListViewItem it = new ListViewItem(c.Nombre);
                 it.SubItems.Add(Sistema.FormatearTamano(c.Tamano));
-                it.SubItems.Add(c.Archivos.ToString("N0"));
+                it.SubItems.Add(c.Archivos.ToString("N0", L.Cultura));
                 it.SubItems.Add(c.Descripcion);
                 it.Tag = c;
                 it.Checked = analizado ? marcadas.Contains(c.Nombre) : c.PorDefecto;
@@ -81,7 +83,7 @@ namespace WindowsAC.Interfaz
         private void ActualizarTotal()
         {
             long suma = Tema.Marcados<CategoriaLimpieza>(lista).Sum(c => c.Tamano);
-            total.Text = "Se pueden liberar " + Sistema.FormatearTamano(suma) + " con lo marcado.";
+            total.Text = L.T("Se pueden liberar " + Sistema.FormatearTamano(suma) + " con lo marcado.", Sistema.FormatearTamano(suma) + " can be freed with the selected items.");
         }
 
         private async void Limpiar()
@@ -89,32 +91,32 @@ namespace WindowsAC.Interfaz
             List<CategoriaLimpieza> sel = Tema.Marcados<CategoriaLimpieza>(lista);
             if (sel.Count == 0)
             {
-                Info("Marca al menos una categoría.");
+                Info(L.T("Marca al menos una categoría.", "Select at least one category."));
                 return;
             }
-            StringBuilder sb = new StringBuilder("Se borrará:\n\n");
+            StringBuilder sb = new StringBuilder(L.T("Se borrará:\n\n", "This will be deleted:\n\n"));
             foreach (CategoriaLimpieza c in sel) sb.AppendLine("• " + c.Nombre + ": " + Sistema.FormatearTamano(c.Tamano));
             sb.AppendLine("\nTotal: " + Sistema.FormatearTamano(sel.Sum(c => c.Tamano)));
-            if (sel.Any(c => c.Nombre.StartsWith("Caché de") && c.Descripcion.Contains("navegador")))
-                sb.AppendLine("\nCierra los navegadores antes de continuar.");
-            sb.AppendLine("\nEsto no se puede deshacer. ¿Continuar?");
+            if (sel.Any(c => c.Navegador))
+                sb.AppendLine(L.T("\nCierra los navegadores antes de continuar.", "\nClose your browsers before continuing."));
+            sb.AppendLine(L.T("\nEsto no se puede deshacer. ¿Continuar?", "\nThis can't be undone. Continue?"));
             if (!Confirmar(sb.ToString())) return;
 
             long liberado = 0;
-            bool ok = await Trabajar("Limpiando…", delegate
+            bool ok = await Trabajar(L.T("Limpiando…", "Cleaning…"), delegate
             {
                 foreach (CategoriaLimpieza c in sel)
                 {
                     Progreso(sel.IndexOf(c), sel.Count);
-                    Estado("Limpiando: " + c.Nombre + "…");
+                    Estado(L.T("Limpiando: ", "Cleaning: ") + c.Nombre + "…");
                     liberado += Limpieza.Limpiar(c);
                 }
             });
             if (ok)
             {
                 Info(Sistema.Simulacion
-                    ? "Simulación terminada: no se ha borrado nada. Mira el Historial para ver lo que se habría borrado."
-                    : "Limpieza terminada. Espacio liberado: " + Sistema.FormatearTamano(liberado) + ".");
+                    ? L.T("Simulación terminada: no se ha borrado nada. Mira el Historial para ver lo que se habría borrado.", "Simulation finished: nothing was deleted. Check History to see what would have been deleted.")
+                    : L.T("Limpieza terminada. Espacio liberado: ", "Cleanup finished. Space freed: ") + Sistema.FormatearTamano(liberado) + ".");
             }
             Analizar();
         }

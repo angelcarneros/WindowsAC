@@ -31,67 +31,67 @@ namespace WindowsAC.Nucleo
     /// <summary>Apps preinstaladas de la Tienda (bloatware) y programas de escritorio instalados.</summary>
     public static class Aplicaciones
     {
-        // Paquete → (nombre amigable, nota). Solo apps que se pueden quitar sin romper Windows.
+        // Paquete → (nombre, nota, name, note). Solo apps que se pueden quitar sin romper Windows.
         private static readonly Dictionary<string, string[]> Prescindibles = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            { "Microsoft.BingNews", new[] { "Noticias (Microsoft Start)", "" } },
-            { "Microsoft.BingWeather", new[] { "El Tiempo", "" } },
-            { "Microsoft.BingSearch", new[] { "Búsqueda de Bing", "" } },
-            { "Microsoft.GetHelp", new[] { "Obtener ayuda", "" } },
-            { "Microsoft.Getstarted", new[] { "Consejos", "" } },
-            { "Microsoft.MicrosoftSolitaireCollection", new[] { "Microsoft Solitaire Collection", "Juego con anuncios" } },
-            { "Microsoft.MicrosoftOfficeHub", new[] { "Microsoft 365 (Office)", "Lanzador de Office; no quita Office" } },
-            { "Microsoft.People", new[] { "Contactos", "" } },
-            { "Microsoft.WindowsFeedbackHub", new[] { "Centro de opiniones", "" } },
-            { "Microsoft.ZuneVideo", new[] { "Películas y TV", "" } },
-            { "Microsoft.WindowsMaps", new[] { "Mapas", "" } },
-            { "Microsoft.MixedReality.Portal", new[] { "Portal de realidad mixta", "" } },
-            { "Microsoft.SkypeApp", new[] { "Skype", "" } },
-            { "Microsoft.PowerAutomateDesktop", new[] { "Power Automate", "" } },
-            { "Microsoft.Todos", new[] { "Microsoft To Do", "" } },
-            { "Microsoft.549981C3F5F10", new[] { "Cortana", "" } },
-            { "Microsoft.Copilot", new[] { "Copilot (app)", "" } },
-            { "Microsoft.Windows.DevHome", new[] { "Dev Home", "" } },
-            { "Microsoft.OutlookForWindows", new[] { "Outlook (nuevo)", "Quítala solo si no usas el correo de Windows" } },
-            { "Microsoft.YourPhone", new[] { "Enlace móvil", "Quítala solo si no conectas el móvil" } },
-            { "Microsoft.WindowsSoundRecorder", new[] { "Grabadora de sonido", "" } },
-            { "Microsoft.WindowsAlarms", new[] { "Reloj", "" } },
-            { "Microsoft.Windows.Ai.Copilot.Provider", new[] { "Proveedor de Copilot", "" } },
-            { "MicrosoftCorporationII.QuickAssist", new[] { "Asistencia rápida", "" } },
-            { "MicrosoftCorporationII.MicrosoftFamily", new[] { "Microsoft Family Safety", "" } },
-            { "MicrosoftTeams", new[] { "Microsoft Teams (personal)", "" } },
-            { "MSTeams", new[] { "Microsoft Teams", "Quítala solo si no la usas" } },
-            { "Clipchamp.Clipchamp", new[] { "Clipchamp", "Editor de vídeo" } },
-            { "Disney.37853FC22B2CE", new[] { "Disney+", "" } },
-            { "SpotifyAB.SpotifyMusic", new[] { "Spotify", "Quítala solo si no la usas" } },
-            { "king.com.CandyCrushSaga", new[] { "Candy Crush Saga", "" } },
-            { "king.com.CandyCrushSodaSaga", new[] { "Candy Crush Soda Saga", "" } },
-            { "Facebook.Facebook", new[] { "Facebook", "" } },
-            { "BytedancePte.Ltd.TikTok", new[] { "TikTok", "" } },
-            { "AmazonVideo.PrimeVideo", new[] { "Prime Video", "" } },
-            { "5A894077.McAfeeSecurity", new[] { "McAfee (prueba)", "" } },
-            { "E046963F.LenovoCompanion", new[] { "Lenovo Vantage", "Útil para el modo de batería y la garantía en portátiles Lenovo" } },
-            { "E0469640.LenovoUtility", new[] { "Lenovo Utility", "Útil para las teclas de función en portátiles Lenovo" } },
-            { "Microsoft.BingFinance", new[] { "Finanzas (MSN)", "" } },
-            { "Microsoft.BingSports", new[] { "Deportes (MSN)", "" } },
-            { "Microsoft.BingTranslator", new[] { "Traductor de Bing", "" } },
-            { "Microsoft.BingFoodAndDrink", new[] { "Comida y bebida (MSN)", "" } },
-            { "Microsoft.BingHealthAndFitness", new[] { "Salud y bienestar (MSN)", "" } },
-            { "Microsoft.BingTravel", new[] { "Viajes (MSN)", "" } },
-            { "Microsoft.News", new[] { "Microsoft News", "" } },
-            { "Microsoft.Messaging", new[] { "Mensajes", "" } },
-            { "Microsoft.Office.OneNote", new[] { "OneNote para Windows 10", "" } },
-            { "Microsoft.Office.Sway", new[] { "Sway", "" } },
-            { "Microsoft.OneConnect", new[] { "Planes móviles", "" } },
-            { "Microsoft.Print3D", new[] { "Print 3D", "" } },
-            { "Microsoft.3DBuilder", new[] { "3D Builder", "" } },
-            { "Microsoft.Microsoft3DViewer", new[] { "Visor 3D", "" } },
-            { "Microsoft.MSPaint", new[] { "Paint 3D", "No es el Paint clásico" } },
-            { "Microsoft.NetworkSpeedTest", new[] { "Prueba de velocidad de red", "" } },
-            { "Microsoft.MicrosoftJournal", new[] { "Microsoft Journal", "" } },
-            { "Microsoft.Wallet", new[] { "Microsoft Pay", "" } },
-            { "Microsoft.MicrosoftPowerBIForWindows", new[] { "Power BI", "" } },
-            { "microsoft.windowscommunicationsapps", new[] { "Correo y Calendario (antiguo)", "Quítala solo si no usas Correo ni Calendario" } }
+            { "Microsoft.BingNews", new[] { "Noticias (Microsoft Start)", "", "News (Microsoft Start)", "" } },
+            { "Microsoft.BingWeather", new[] { "El Tiempo", "", "Weather", "" } },
+            { "Microsoft.BingSearch", new[] { "Búsqueda de Bing", "", "Bing Search", "" } },
+            { "Microsoft.GetHelp", new[] { "Obtener ayuda", "", "Get Help", "" } },
+            { "Microsoft.Getstarted", new[] { "Consejos", "", "Tips", "" } },
+            { "Microsoft.MicrosoftSolitaireCollection", new[] { "Microsoft Solitaire Collection", "Juego con anuncios", "Microsoft Solitaire Collection", "Game with ads" } },
+            { "Microsoft.MicrosoftOfficeHub", new[] { "Microsoft 365 (Office)", "Lanzador de Office; no quita Office", "Microsoft 365 (Office)", "Office launcher; does not remove Office" } },
+            { "Microsoft.People", new[] { "Contactos", "", "People", "" } },
+            { "Microsoft.WindowsFeedbackHub", new[] { "Centro de opiniones", "", "Feedback Hub", "" } },
+            { "Microsoft.ZuneVideo", new[] { "Películas y TV", "", "Movies & TV", "" } },
+            { "Microsoft.WindowsMaps", new[] { "Mapas", "", "Maps", "" } },
+            { "Microsoft.MixedReality.Portal", new[] { "Portal de realidad mixta", "", "Mixed Reality Portal", "" } },
+            { "Microsoft.SkypeApp", new[] { "Skype", "", "Skype", "" } },
+            { "Microsoft.PowerAutomateDesktop", new[] { "Power Automate", "", "Power Automate", "" } },
+            { "Microsoft.Todos", new[] { "Microsoft To Do", "", "Microsoft To Do", "" } },
+            { "Microsoft.549981C3F5F10", new[] { "Cortana", "", "Cortana", "" } },
+            { "Microsoft.Copilot", new[] { "Copilot (app)", "", "Copilot (app)", "" } },
+            { "Microsoft.Windows.DevHome", new[] { "Dev Home", "", "Dev Home", "" } },
+            { "Microsoft.OutlookForWindows", new[] { "Outlook (nuevo)", "Quítala solo si no usas el correo de Windows", "Outlook (new)", "Remove it only if you don't use Windows mail" } },
+            { "Microsoft.YourPhone", new[] { "Enlace móvil", "Quítala solo si no conectas el móvil", "Phone Link", "Remove it only if you don't connect your phone" } },
+            { "Microsoft.WindowsSoundRecorder", new[] { "Grabadora de sonido", "", "Sound Recorder", "" } },
+            { "Microsoft.WindowsAlarms", new[] { "Reloj", "", "Clock", "" } },
+            { "Microsoft.Windows.Ai.Copilot.Provider", new[] { "Proveedor de Copilot", "", "Copilot Provider", "" } },
+            { "MicrosoftCorporationII.QuickAssist", new[] { "Asistencia rápida", "", "Quick Assist", "" } },
+            { "MicrosoftCorporationII.MicrosoftFamily", new[] { "Microsoft Family Safety", "", "Microsoft Family Safety", "" } },
+            { "MicrosoftTeams", new[] { "Microsoft Teams (personal)", "", "Microsoft Teams (personal)", "" } },
+            { "MSTeams", new[] { "Microsoft Teams", "Quítala solo si no la usas", "Microsoft Teams", "Remove it only if you don't use it" } },
+            { "Clipchamp.Clipchamp", new[] { "Clipchamp", "Editor de vídeo", "Clipchamp", "Video editor" } },
+            { "Disney.37853FC22B2CE", new[] { "Disney+", "", "Disney+", "" } },
+            { "SpotifyAB.SpotifyMusic", new[] { "Spotify", "Quítala solo si no la usas", "Spotify", "Remove it only if you don't use it" } },
+            { "king.com.CandyCrushSaga", new[] { "Candy Crush Saga", "", "Candy Crush Saga", "" } },
+            { "king.com.CandyCrushSodaSaga", new[] { "Candy Crush Soda Saga", "", "Candy Crush Soda Saga", "" } },
+            { "Facebook.Facebook", new[] { "Facebook", "", "Facebook", "" } },
+            { "BytedancePte.Ltd.TikTok", new[] { "TikTok", "", "TikTok", "" } },
+            { "AmazonVideo.PrimeVideo", new[] { "Prime Video", "", "Prime Video", "" } },
+            { "5A894077.McAfeeSecurity", new[] { "McAfee (prueba)", "", "McAfee (trial)", "" } },
+            { "E046963F.LenovoCompanion", new[] { "Lenovo Vantage", "Útil para el modo de batería y la garantía en portátiles Lenovo", "Lenovo Vantage", "Useful for battery mode and warranty on Lenovo laptops" } },
+            { "E0469640.LenovoUtility", new[] { "Lenovo Utility", "Útil para las teclas de función en portátiles Lenovo", "Lenovo Utility", "Useful for function keys on Lenovo laptops" } },
+            { "Microsoft.BingFinance", new[] { "Finanzas (MSN)", "", "Money (MSN)", "" } },
+            { "Microsoft.BingSports", new[] { "Deportes (MSN)", "", "Sports (MSN)", "" } },
+            { "Microsoft.BingTranslator", new[] { "Traductor de Bing", "", "Bing Translator", "" } },
+            { "Microsoft.BingFoodAndDrink", new[] { "Comida y bebida (MSN)", "", "Food & Drink (MSN)", "" } },
+            { "Microsoft.BingHealthAndFitness", new[] { "Salud y bienestar (MSN)", "", "Health & Fitness (MSN)", "" } },
+            { "Microsoft.BingTravel", new[] { "Viajes (MSN)", "", "Travel (MSN)", "" } },
+            { "Microsoft.News", new[] { "Microsoft News", "", "Microsoft News", "" } },
+            { "Microsoft.Messaging", new[] { "Mensajes", "", "Messaging", "" } },
+            { "Microsoft.Office.OneNote", new[] { "OneNote para Windows 10", "", "OneNote for Windows 10", "" } },
+            { "Microsoft.Office.Sway", new[] { "Sway", "", "Sway", "" } },
+            { "Microsoft.OneConnect", new[] { "Planes móviles", "", "Mobile Plans", "" } },
+            { "Microsoft.Print3D", new[] { "Print 3D", "", "Print 3D", "" } },
+            { "Microsoft.3DBuilder", new[] { "3D Builder", "", "3D Builder", "" } },
+            { "Microsoft.Microsoft3DViewer", new[] { "Visor 3D", "", "3D Viewer", "" } },
+            { "Microsoft.MSPaint", new[] { "Paint 3D", "No es el Paint clásico", "Paint 3D", "Not the classic Paint" } },
+            { "Microsoft.NetworkSpeedTest", new[] { "Prueba de velocidad de red", "", "Network Speed Test", "" } },
+            { "Microsoft.MicrosoftJournal", new[] { "Microsoft Journal", "", "Microsoft Journal", "" } },
+            { "Microsoft.Wallet", new[] { "Microsoft Pay", "", "Microsoft Pay", "" } },
+            { "Microsoft.MicrosoftPowerBIForWindows", new[] { "Power BI", "", "Power BI", "" } },
+            { "microsoft.windowscommunicationsapps", new[] { "Correo y Calendario (antiguo)", "Quítala solo si no usas Correo ni Calendario", "Mail and Calendar (old)", "Remove it only if you don't use Mail or Calendar" } }
         };
 
         // Fragmentos de nombre de paquete de apps de terceros que Windows instala como «sugerencias».
@@ -106,13 +106,17 @@ namespace WindowsAC.Nucleo
 
         private static bool EsPrescindible(string paquete, out string[] info)
         {
-            if (Prescindibles.TryGetValue(paquete, out info)) return true;
+            if (Prescindibles.TryGetValue(paquete, out info))
+            {
+                info = L.Ingles ? new[] { info[2], info[3] } : new[] { info[0], info[1] };
+                return true;
+            }
             foreach (string t in Terceros)
             {
                 if (paquete.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     int punto = paquete.IndexOf('.');
-                    info = new[] { punto > 0 && punto < paquete.Length - 1 ? paquete.Substring(punto + 1) : paquete, "App de terceros preinstalada" };
+                    info = new[] { punto > 0 && punto < paquete.Length - 1 ? paquete.Substring(punto + 1) : paquete, L.T("App de terceros preinstalada", "Preinstalled third-party app") };
                     return true;
                 }
             }
@@ -156,7 +160,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se quitaría la app " + a.Nombre + " (" + a.NombreCompleto + ")");
+                Registro.Info(L.T("Se quitaría la app ", "Would remove app ") + a.Nombre + " (" + a.NombreCompleto + ")");
                 return;
             }
             string salida;
@@ -165,13 +169,13 @@ namespace WindowsAC.Nucleo
             if (!salida.Contains("RESULTADO:OK"))
             {
                 string err = salida.Substring(Math.Max(0, salida.IndexOf("RESULTADO:ERROR", StringComparison.Ordinal))).Replace("RESULTADO:ERROR", "").Trim();
-                Registro.Error("No se pudo quitar " + a.Nombre + ": " + err);
+                Registro.Error(L.T("No se pudo quitar ", "Could not remove ") + a.Nombre + ": " + err);
                 throw new InvalidOperationException(err);
             }
             Directory.CreateDirectory(Sistema.CarpetaCopias);
             File.AppendAllText(RegistroQuitadas, a.Paquete + "\t" + a.Familia + "\t" + a.Nombre + "\t" +
                                DateTime.Now.ToString("yyyy-MM-dd HH:mm") + Environment.NewLine, Encoding.UTF8);
-            Registro.Info("App quitada: " + a.Nombre + " (" + a.NombreCompleto + ")");
+            Registro.Info(L.T("App quitada: ", "App removed: ") + a.Nombre + " (" + a.NombreCompleto + ")");
         }
 
         public static List<AppTienda> Quitadas()
@@ -187,7 +191,7 @@ namespace WindowsAC.Nucleo
                 a.Paquete = p[0];
                 a.Familia = p[1];
                 a.Nombre = p[2];
-                a.Nota = p.Length > 3 ? "Quitada el " + p[3] : "";
+                a.Nota = p.Length > 3 ? L.T("Quitada el ", "Removed on ") + p[3] : "";
                 l.Add(a);
             }
             return l;
@@ -201,7 +205,7 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se reinstalaría la app " + a.Nombre);
+                Registro.Info(L.T("Se reinstalaría la app ", "Would reinstall app ") + a.Nombre);
                 return true;
             }
             string script =
@@ -213,11 +217,11 @@ namespace WindowsAC.Nucleo
             Sistema.PowerShell(script, out salida);
             if (salida.Contains("RESULTADO:OK"))
             {
-                Registro.Info("App reinstalada: " + a.Nombre);
+                Registro.Info(L.T("App reinstalada: ", "App reinstalled: ") + a.Nombre);
                 QuitarDelRegistroDeQuitadas(a.Paquete);
                 return true;
             }
-            Registro.Aviso("No se pudo volver a registrar " + a.Nombre + " desde el sistema; se abre Microsoft Store. " + salida.Trim());
+            Registro.Aviso(L.T("No se pudo volver a registrar ", "Could not re-register ") + a.Nombre + L.T(" desde el sistema; se abre Microsoft Store. ", " from the system; opening Microsoft Store. ") + salida.Trim());
             try { Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?PFN=" + a.Familia) { UseShellExecute = true }); }
             catch { }
             return false;
@@ -276,10 +280,10 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se abriría el desinstalador de " + p.Nombre + ": " + p.Desinstalador);
+                Registro.Info(L.T("Se abriría el desinstalador de ", "Would open the uninstaller of ") + p.Nombre + ": " + p.Desinstalador);
                 return;
             }
-            Registro.Info("Abriendo el desinstalador de " + p.Nombre + " " + p.Version + ": " + p.Desinstalador);
+            Registro.Info(L.T("Abriendo el desinstalador de ", "Opening the uninstaller of ") + p.Nombre + " " + p.Version + ": " + p.Desinstalador);
             ProcessStartInfo psi = new ProcessStartInfo(Sistema.RutaSistema("cmd.exe"), "/d /s /c \"" + p.Desinstalador + "\"");
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;

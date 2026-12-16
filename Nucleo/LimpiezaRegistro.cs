@@ -55,10 +55,10 @@ namespace WindowsAC.Nucleo
             Desinstaladores(l, RegistryHive.CurrentUser, Uninstall);
             RutasDeApps(l, RegistryHive.LocalMachine);
             RutasDeApps(l, RegistryHive.CurrentUser);
-            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\SharedDLLs", "DLL compartida inexistente", false);
-            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\SharedDLLs", "DLL compartida inexistente", false);
-            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\Folders", "Carpeta de instalador inexistente", true);
-            ValoresQueSonRutas(l, RegistryHive.CurrentUser, @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store", "Historial de compatibilidad de programa inexistente", false);
+            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\SharedDLLs", L.T("DLL compartida inexistente", "Missing shared DLL"), false);
+            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\SharedDLLs", L.T("DLL compartida inexistente", "Missing shared DLL"), false);
+            ValoresQueSonRutas(l, RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\Folders", L.T("Carpeta de instalador inexistente", "Missing installer folder"), true);
+            ValoresQueSonRutas(l, RegistryHive.CurrentUser, @"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store", L.T("Historial de compatibilidad de programa inexistente", "Compatibility history of a missing program"), false);
             CacheMui(l);
             InicioRoto(l, RegistryHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run");
             InicioRoto(l, RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run");
@@ -147,9 +147,9 @@ namespace WindowsAC.Nucleo
                         if ((exe == null || exeFalta) && (carpeta == null || carpetaFalta))
                         {
                             EntradaHuerfana e = new EntradaHuerfana();
-                            e.Tipo = "Programa desinstalado (entrada en «Aplicaciones instaladas»)";
+                            e.Tipo = L.T("Programa desinstalado (entrada en «Aplicaciones instaladas»)", "Uninstalled program (entry in \"Installed apps\")");
                             e.Nombre = nombre;
-                            e.Detalle = "Ya no existe: " + (exe ?? carpeta);
+                            e.Detalle = L.T("Ya no existe: ", "No longer exists: ") + (exe ?? carpeta);
                             e.Hive = hive;
                             e.Ruta = ruta + "\\" + sub;
                             l.Add(e);
@@ -173,9 +173,9 @@ namespace WindowsAC.Nucleo
                         string exe = RutaDeComando(s.GetValue("") as string);
                         if (exe == null || Existe(exe)) continue;
                         EntradaHuerfana e = new EntradaHuerfana();
-                        e.Tipo = "Ruta de aplicación inexistente";
+                        e.Tipo = L.T("Ruta de aplicación inexistente", "Missing app path");
                         e.Nombre = sub;
-                        e.Detalle = "Ya no existe: " + exe;
+                        e.Detalle = L.T("Ya no existe: ", "No longer exists: ") + exe;
                         e.Hive = hive;
                         e.Ruta = ruta + "\\" + sub;
                         l.Add(e);
@@ -219,7 +219,7 @@ namespace WindowsAC.Nucleo
                     string p = RutaDeComando("\"" + valor.Substring(0, i + 4) + "\"");
                     if (p == null || Existe(p)) continue;
                     EntradaHuerfana e = new EntradaHuerfana();
-                    e.Tipo = "Nombre en caché de programa inexistente";
+                    e.Tipo = L.T("Nombre en caché de programa inexistente", "Cached name of a missing program");
                     e.Nombre = Path.GetFileName(p);
                     e.Detalle = p;
                     e.Hive = RegistryHive.CurrentUser;
@@ -240,9 +240,9 @@ namespace WindowsAC.Nucleo
                     string exe = Ruta32(RutaDeComando(k.GetValue(valor) as string), ruta);
                     if (exe == null || Existe(exe)) continue;
                     EntradaHuerfana e = new EntradaHuerfana();
-                    e.Tipo = "Programa de inicio inexistente";
+                    e.Tipo = L.T("Programa de inicio inexistente", "Missing startup program");
                     e.Nombre = valor;
-                    e.Detalle = "Ya no existe: " + exe;
+                    e.Detalle = L.T("Ya no existe: ", "No longer exists: ") + exe;
                     e.Hive = hive;
                     e.Ruta = ruta;
                     e.Valor = valor;
@@ -259,7 +259,7 @@ namespace WindowsAC.Nucleo
             if (Sistema.Simulacion)
             {
                 foreach (EntradaHuerfana e in entradas)
-                    Registro.Info("Registro: se borraría " + e.RutaReg + (e.Valor != null ? " → " + e.Valor : ""));
+                    Registro.Info(L.T("Registro: se borraría ", "Registry: would delete ") + e.RutaReg + (e.Valor != null ? " → " + e.Valor : ""));
                 return 0;
             }
 
@@ -277,15 +277,15 @@ namespace WindowsAC.Nucleo
                 int c = Sistema.Ejecutar(Sistema.RutaSistema("reg.exe"), "export \"" + clave + "\" \"" + archivo + "\" /y /reg:64", out salida);
                 if (c != 0)
                 {
-                    Registro.Error("No se pudo exportar " + clave + ": " + salida.Trim() + ". No se borra nada.");
-                    throw new InvalidOperationException("No se pudo hacer la copia de " + clave + ". No se ha borrado nada.");
+                    Registro.Error(L.T("No se pudo exportar ", "Could not export ") + clave + ": " + salida.Trim() + L.T(". No se borra nada.", ". Nothing is deleted."));
+                    throw new InvalidOperationException(L.T("No se pudo hacer la copia de ", "Could not back up ") + clave + L.T(". No se ha borrado nada.", ". Nothing was deleted."));
                 }
             }
             StringBuilder resumen = new StringBuilder();
             foreach (EntradaHuerfana e in entradas)
-                resumen.AppendLine(e.Tipo + "\t" + e.RutaReg + "\t" + (e.Valor ?? "(clave completa)") + "\t" + e.Detalle);
+                resumen.AppendLine(e.Tipo + "\t" + e.RutaReg + "\t" + (e.Valor ?? L.T("(clave completa)", "(whole key)")) + "\t" + e.Detalle);
             File.WriteAllText(Path.Combine(carpeta, "resumen.txt"), resumen.ToString(), Encoding.UTF8);
-            Registro.Info("Copia del registro guardada en " + carpeta);
+            Registro.Info(L.T("Copia del registro guardada en ", "Registry backup saved in ") + carpeta);
 
             // 2) Borrar.
             int borradas = 0;
@@ -308,11 +308,11 @@ namespace WindowsAC.Nucleo
                         }
                     }
                     borradas++;
-                    Registro.Info("Registro: borrado " + e.RutaReg + (e.Valor != null ? " → " + e.Valor : "") + " (" + e.Tipo + ")");
+                    Registro.Info(L.T("Registro: borrado ", "Registry: deleted ") + e.RutaReg + (e.Valor != null ? " → " + e.Valor : "") + " (" + e.Tipo + ")");
                 }
                 catch (Exception ex)
                 {
-                    Registro.Error("Registro: no se pudo borrar " + e.RutaReg + ": " + ex.Message);
+                    Registro.Error(L.T("Registro: no se pudo borrar ", "Registry: could not delete ") + e.RutaReg + ": " + ex.Message);
                 }
             }
             return borradas;
@@ -339,17 +339,17 @@ namespace WindowsAC.Nucleo
         {
             if (Sistema.Simulacion)
             {
-                Registro.Info("Se importarían las copias del registro de " + copia.Carpeta);
+                Registro.Info(L.T("Se importarían las copias del registro de ", "Would import the registry backups from ") + copia.Carpeta);
                 return;
             }
             foreach (string reg in Directory.GetFiles(copia.Carpeta, "*.reg").OrderBy(x => x))
             {
                 string salida;
                 int c = Sistema.Ejecutar(Sistema.RutaSistema("reg.exe"), "import \"" + reg + "\" /reg:64", out salida);
-                if (c != 0) throw new InvalidOperationException("Error al importar " + Path.GetFileName(reg) + ": " + salida.Trim());
+                if (c != 0) throw new InvalidOperationException(L.T("Error al importar ", "Error importing ") + Path.GetFileName(reg) + ": " + salida.Trim());
             }
             File.WriteAllText(Path.Combine(copia.Carpeta, "restaurada.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            Registro.Info("Registro restaurado desde " + copia.Carpeta);
+            Registro.Info(L.T("Registro restaurado desde ", "Registry restored from ") + copia.Carpeta);
         }
     }
 }

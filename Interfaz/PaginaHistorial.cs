@@ -12,13 +12,13 @@ namespace WindowsAC.Interfaz
 
         public PaginaHistorial()
         {
-            Titulo = "Historial";
-            Subtitulo = "Todo lo que WindowsAC ha hecho (o simulado), con fecha y hora. También se guarda en registro.log.";
+            Titulo = L.T("Historial", "History");
+            Subtitulo = L.T("Todo lo que WindowsAC ha hecho (o simulado), con fecha y hora. También se guarda en registro.log.", "Everything WindowsAC has done (or simulated), with date and time. It is also saved in registro.log.");
 
             FlowLayoutPanel botones = Tema.BarraBotones();
-            botones.Controls.Add(Tema.Boton("Actualizar", false, delegate { Cargar(); }));
-            botones.Controls.Add(Tema.Boton("Abrir registro.log", false, delegate { Abrir(Registro.Archivo); }));
-            botones.Controls.Add(Tema.Boton("Abrir carpeta de copias", false, delegate
+            botones.Controls.Add(Tema.Boton(L.T("Actualizar", "Refresh"), false, delegate { Cargar(); }));
+            botones.Controls.Add(Tema.Boton(L.T("Abrir registro.log", "Open registro.log"), false, delegate { Abrir(Registro.Archivo); }));
+            botones.Controls.Add(Tema.Boton(L.T("Abrir carpeta de copias", "Open backups folder"), false, delegate
             {
                 Directory.CreateDirectory(Sistema.CarpetaCopias);
                 Abrir(Sistema.CarpetaCopias);

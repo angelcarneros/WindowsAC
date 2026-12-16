@@ -32,14 +32,14 @@ namespace WindowsAC.Nucleo
         {
             List<ElementoInicio> lista = new List<ElementoInicio>();
 
-            LeerRun(lista, RegistryHive.CurrentUser, Run, "Registro (usuario)", Aprobado + "Run");
-            LeerRun(lista, RegistryHive.LocalMachine, Run, "Registro (todos los usuarios)", Aprobado + "Run");
-            LeerRun(lista, RegistryHive.LocalMachine, RunWow, "Registro (todos, 32 bits)", Aprobado + "Run32");
+            LeerRun(lista, RegistryHive.CurrentUser, Run, L.T("Registro (usuario)", "Registry (user)"), Aprobado + "Run");
+            LeerRun(lista, RegistryHive.LocalMachine, Run, L.T("Registro (todos los usuarios)", "Registry (all users)"), Aprobado + "Run");
+            LeerRun(lista, RegistryHive.LocalMachine, RunWow, L.T("Registro (todos, 32 bits)", "Registry (all users, 32-bit)"), Aprobado + "Run32");
 
             LeerCarpeta(lista, Environment.GetFolderPath(Environment.SpecialFolder.Startup),
-                RegistryHive.CurrentUser, "Carpeta Inicio (usuario)");
+                RegistryHive.CurrentUser, L.T("Carpeta Inicio (usuario)", "Startup folder (user)"));
             LeerCarpeta(lista, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup),
-                RegistryHive.LocalMachine, "Carpeta Inicio (todos los usuarios)");
+                RegistryHive.LocalMachine, L.T("Carpeta Inicio (todos los usuarios)", "Startup folder (all users)"));
 
             lista.Sort(delegate(ElementoInicio a, ElementoInicio b)
             {
@@ -107,7 +107,7 @@ namespace WindowsAC.Nucleo
 
         public static void CambiarEstado(ElementoInicio e, bool activar)
         {
-            string accion = (activar ? "Activar" : "Desactivar") + " inicio de '" + e.Nombre + "' (" + e.Origen + ")";
+            string accion = (activar ? L.T("Activar inicio de '", "Enable startup of '") : L.T("Desactivar inicio de '", "Disable startup of '")) + e.Nombre + "' (" + e.Origen + ")";
             if (Sistema.Simulacion)
             {
                 Registro.Info(accion);
@@ -132,7 +132,7 @@ namespace WindowsAC.Nucleo
                 k.SetValue(e.ValorAprobado, datos, RegistryValueKind.Binary);
             }
             e.Activado = activar;
-            Registro.Info(accion + ": hecho. Comando: " + e.Comando);
+            Registro.Info(accion + L.T(": hecho. Comando: ", ": done. Command: ") + e.Comando);
         }
     }
 }
