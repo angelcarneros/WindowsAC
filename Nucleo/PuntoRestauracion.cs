@@ -27,10 +27,24 @@ try {
   else { Set-ItemProperty -Path $k -Name SystemRestorePointCreationFrequency -Value $prev -Type DWord }
 }";
 
-        /// <summary>Devuelve true si se puede continuar con los cambios.</summary>
-        public static async Task<bool> AsegurarAsync(IWin32Window ventana, Action<string> estado)
+        private static Task<bool> enCurso; // creación en marcha: quien llegue a la vez espera a la misma
+
+        /// <summary>Devuelve true si se puede continuar con los cambios. Nunca crea dos puntos a la vez.</summary>
+        public static Task<bool> AsegurarAsync(IWin32Window ventana, Action<string> estado)
         {
-            if (!Activado || resuelto) return true;
+            if (!Activado || resuelto) return Task.FromResult(true);
+            if (enCurso != null) return enCurso;
+            Task<bool> t = Crear(ventana, estado);
+            if (!t.IsCompleted)
+            {
+                enCurso = t;
+                t.ContinueWith(delegate { enCurso = null; }, TaskScheduler.FromCurrentSynchronizationContext());
+            }
+            return t;
+        }
+
+        private static async Task<bool> Crear(IWin32Window ventana, Action<string> estado)
+        {
 
             if (Sistema.Simulacion)
             {

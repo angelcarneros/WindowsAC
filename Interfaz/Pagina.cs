@@ -68,9 +68,23 @@ namespace WindowsAC.Interfaz
             }
         }
 
-        protected Task<bool> AsegurarPuntoRestauracion()
+        /// <summary>Crea el punto de restauración con la página bloqueada, para que un segundo clic no repita la acción.</summary>
+        protected async Task<bool> AsegurarPuntoRestauracion()
         {
-            return PuntoRestauracion.AsegurarAsync(FindForm(), Estado);
+            if (ocupada) return false;
+            ocupada = true;
+            Enabled = false;
+            UseWaitCursor = true;
+            try
+            {
+                return await PuntoRestauracion.AsegurarAsync(FindForm(), Estado);
+            }
+            finally
+            {
+                Enabled = true;
+                UseWaitCursor = false;
+                ocupada = false;
+            }
         }
 
         protected bool Confirmar(string mensaje)
