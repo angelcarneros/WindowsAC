@@ -1,0 +1,80 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace WindowsAC.Nucleo
+{
+    /// <summary>
+    /// Crea un punto de restauración del sistema una vez por sesión, antes del primer cambio.
+    /// </summary>
+    public static class PuntoRestauracion
+    {
+        public static bool Activado = true;
+        private static bool resuelto; // creado, o el usuario decidió seguir sin él
+
+        private const string Script = @"
+$k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
+$prev = (Get-ItemProperty -Path $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency
+try {
+  # Windows solo permite un punto cada 24 h; se levanta el límite temporalmente y se deja como estaba.
+  Set-ItemProperty -Path $k -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord -ErrorAction SilentlyContinue
+  Checkpoint-Computer -Description 'WindowsAC - antes de aplicar cambios' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
+  'RESULTADO:OK'
+} catch {
+  'RESULTADO:ERROR ' + $_.Exception.Message
+} finally {
+  if ($null -eq $prev) { Remove-ItemProperty -Path $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue }
+  else { Set-ItemProperty -Path $k -Name SystemRestorePointCreationFrequency -Value $prev -Type DWord }
+}";
+
+        /// <summary>Devuelve true si se puede continuar con los cambios.</summary>
+        public static async Task<bool> AsegurarAsync(IWin32Window ventana, Action<string> estado)
+        {
+            if (!Activado || resuelto) return true;
+
+            if (Sistema.Simulacion)
+            {
+                Registro.Info("Se crearía un punto de restauración antes de aplicar cambios.");
+                resuelto = true;
+                return true;
+            }
+
+            if (estado != null) estado("Creando punto de restauración (puede tardar un minuto)…");
+            Registro.Info("Creando punto de restauración…");
+            string salida = "";
+            await Task.Run(delegate
+            {
+                try { Sistema.PowerShell(Script, out salida); }
+                catch (Exception ex) { salida = "RESULTADO:ERROR " + ex.Message; }
+            });
+            if (estado != null) estado("");
+
+            if (salida.Contains("RESULTADO:OK"))
+            {
+                Registro.Info("Punto de restauración creado.");
+                resuelto = true;
+                return true;
+            }
+
+            string motivo = salida.Trim();
+            int i = motivo.IndexOf("RESULTADO:ERROR", StringComparison.Ordinal);
+            if (i >= 0) motivo = motivo.Substring(i + "RESULTADO:ERROR".Length).Trim();
+            Registro.Error("No se pudo crear el punto de restauración: " + motivo);
+
+            DialogResult r = MessageBox.Show(ventana,
+                "No se pudo crear el punto de restauración.\n\n" + motivo +
+                "\n\nSuele deberse a que la Protección del sistema está desactivada en C: " +
+                "(Panel de control > Sistema > Protección del sistema).\n\n" +
+                "Cada ajuste de WindowsAC guarda igualmente su propia copia para deshacerlo.\n" +
+                "¿Quieres continuar sin punto de restauración?",
+                "Punto de restauración", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (r == DialogResult.Yes)
+            {
+                Registro.Aviso("El usuario decidió continuar sin punto de restauración.");
+                resuelto = true;
+                return true;
+            }
+            return false;
+        }
+    }
+}
